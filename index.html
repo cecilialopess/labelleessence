@@ -56,6 +56,8 @@
   input:focus, select:focus { outline:none; border-color:#E87A90 !important; }
   .modo-btn { display:flex; align-items:center; justify-content:center; gap:.4rem; background:#fff; color:#4A1F2C; border:1px solid rgba(212,175,154,0.6); border-radius:4px; padding:.6rem .5rem; font-size:10px; text-transform:uppercase; letter-spacing:.15em; transition:background .2s ease, color .2s ease; }
   .modo-btn.ativo { background:#4A1F2C; color:#fff; border-color:#4A1F2C; }
+  .modo-btn:not(.ativo):hover { border-color:#E87A90; color:#E87A90; }
+  .genero-btn { letter-spacing:.06em; padding:.6rem .2rem; }
   .qtd-btn { width:2rem; height:2rem; display:flex; align-items:center; justify-content:center; color:#4A1F2C; }
   .qtd-btn:hover:not(:disabled) { color:#E87A90; }
   .qtd-btn:disabled { opacity:.3; cursor:not-allowed; }
@@ -161,6 +163,11 @@
     </button>
     <span id="contadorMobile" class="text-xs text-ink/60"></span>
   </div>
+  <div class="grid grid-cols-3 gap-1.5 -mt-3 mb-6 md:hidden" role="group" aria-label="Filtrar por feminino ou masculino">
+    <button type="button" data-genero="todos" class="modo-btn genero-btn ativo" aria-pressed="true">Todos</button>
+    <button type="button" data-genero="feminino" class="modo-btn genero-btn" aria-pressed="false">Feminino</button>
+    <button type="button" data-genero="masculino" class="modo-btn genero-btn" aria-pressed="false">Masculino</button>
+  </div>
 
   <div class="flex gap-10">
     <!-- SIDEBAR / DRAWER -->
@@ -181,6 +188,14 @@
         <div>
           <p class="caps text-[10px] text-plum font-semibold mb-3">Categoria</p>
           <div id="filtroCategorias" class="space-y-2.5 text-sm"></div>
+        </div>
+        <div>
+          <p class="caps text-[10px] text-plum font-semibold mb-3">Para quem</p>
+          <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Filtrar por feminino ou masculino">
+            <button type="button" data-genero="todos" class="modo-btn genero-btn ativo" aria-pressed="true">Todos</button>
+            <button type="button" data-genero="feminino" class="modo-btn genero-btn" aria-pressed="false">Feminino</button>
+            <button type="button" data-genero="masculino" class="modo-btn genero-btn" aria-pressed="false">Masculino</button>
+          </div>
         </div>
         <div>
           <label class="caps text-[10px] text-plum font-semibold block mb-3" for="filtroMarca">Marca</label>
@@ -463,96 +478,95 @@ const CATEGORIAS = [
    PRODUTOS DE RESERVA (mesmo formato da planilha)
    Usados quando SHEET_CSV_URL está vazia ou a planilha não carrega.
    ========================================================= */
-const PRODUTOS_FALLBACK = `codigo,nome,categoria,marca,preco,qtd,foto,foto2
-F001,Nina EDT,Flaconetes,Nina Ricci,"R$ 9,90",6,https://drive.google.com/file/d/1pCLilpKCbVBfMIAugPoz_vQWxCdNsQRB/view,
-F002,Vénus de Nina Ricci,Flaconetes,Nina Ricci,"R$ 9,90",6,https://drive.google.com/file/d/13wwE1j_lu1g0VcwRw2q09tdUWFvJ1oB3/view,
-F003,La Bomba Intense,Flaconetes,Carolina Herrera,"R$ 9,90",8,https://drive.google.com/file/d/1d4B_5-6aUwHZLlczbvrEnlNnl4pzcEpT/view,
-F004,Flower,Flaconetes,Kenzo,"R$ 9,90",4,https://drive.google.com/file/d/1RTJZbE_Z2J2v7HnqlBpT8GpN9hWGOV6P/view,
-F005,Libre Berry Crush,Flaconetes,Yves Saint Laurent,"R$ 9,90",4,https://drive.google.com/file/d/1eXDFime6_LLt5czlGAm6UIY5_QqGMcMg/view,
-F006,Idôle Power EDP Intense,Flaconetes,Lancôme,"R$ 9,90",7,https://drive.google.com/file/d/1uoBM9OdEUiPfoEo4_B_EAn7QxbFbP59e/view,
-F007,La Vie Est Belle L'Elixir,Flaconetes,Lancôme,"R$ 9,90",4,https://drive.google.com/file/d/1u17slWmEfUiDRHVqRed17obzqb3tz-tF/view,
-F008,Paradigme,Flaconetes,Prada,"R$ 9,90",1,https://drive.google.com/file/d/11G9g3iE9vR9wTWq913cj6-AJRcaNzUWv/view,
-F009,Ô de Lancôme Off Now EDT,Flaconetes,Lancôme,"R$ 9,90",1,,
-F010,Olympéa Elixir,Flaconetes,Rabanne,"R$ 9,90",4,https://drive.google.com/file/d/1_1i0eribDon_MAiAmEHu_CDfK2nJrcQi/view,
-F011,Scandal Elixir,Flaconetes,Jean Paul Gaultier,"R$ 9,90",7,https://drive.google.com/file/d/1lZ94y8KJHdL2FdQHpFCSU2VRUhdXfvrZ/view,
-F012,L'Interdit Elixir,Flaconetes,Givenchy,"R$ 9,90",7,https://drive.google.com/file/d/1_wtashSx9pAEWckCy3RS5zE7u2X9DDfQ/view,
-F013,J'adore Leal,Flaconetes,Dior,"R$ 9,90",3,,
-F014,My Euphoria,Flaconetes,Calvin Klein,"R$ 9,90",1,https://drive.google.com/file/d/1KJYIO2PIbTIvGF-NdxV5hCD4hyqwEDYY/view,
-F015,Sauvage EDT,Flaconetes,Dior,"R$ 9,90",2,https://drive.google.com/file/d/1hUfT0ew-W95rF-XE1Fny4LmGssuhs_dZ/view,
-F016,Scandal EDP,Flaconetes,Jean Paul Gaultier,"R$ 9,90",6,https://drive.google.com/file/d/1tuzzVgRi5RUDRk5jzDU544emxd4hnbS-/view,
-F017,Very Good Girl Elixir,Flaconetes,Carolina Herrera,"R$ 9,90",5,https://drive.google.com/file/d/1Tlhuel7MiMRagi0lrizyqlwdN7MWBD_A/view,
-F018,Good Girl EDP,Flaconetes,Carolina Herrera,"R$ 9,90",3,https://drive.google.com/file/d/1aUCWCnL1kgigEK9Xzjjcw6W8867psXJp/view,
-F019,One Million Black (lançamento),Flaconetes,Rabanne,"R$ 9,90",1,https://drive.google.com/file/d/1eR37qfkQcs-Mua3Ilvf7Qgbca9-E-RJ2/view,
-F020,J'adore L'Or,Flaconetes,Dior,"R$ 9,90",2,https://drive.google.com/file/d/1hpn6rwODnnwYRCBGQBUtdR9XULXamOaO/view,
-F021,Phantom EDT,Flaconetes,Rabanne,"R$ 9,90",1,https://drive.google.com/file/d/1KoiDZ7hH0flltG9Mj-oZySCHi4AWguf9/view,
-F022,Phantom Elixir tradicional,Flaconetes,Rabanne,"R$ 9,90",1,https://drive.google.com/file/d/1HvMFw2BJiubHv3rblyQ9qXYoZhopSNNi/view,
-F023,Nina Le Parfum,Flaconetes,Nina Ricci,"R$ 9,90",1,,
-F024,212 Heroes,Flaconetes,Carolina Herrera,"R$ 9,90",2,https://drive.google.com/file/d/1SnJJ_kvNytzO_Up2De2zLcMECnhZ0rsp/view,
-F025,Les Belles de Nina,Flaconetes,Nina Ricci,"R$ 9,90",2,https://drive.google.com/file/d/1ZXkfkXlbOzKD7m8bM3BkJpVl0unDks0O/view,
-F026,Fame in Love,Flaconetes,Rabanne,"R$ 9,90",2,https://drive.google.com/file/d/11b3NTgLz94ZLcHMpn_yReKxuh40-qSFI/view,
-F027,Very Good Girl Glam,Flaconetes,Carolina Herrera,"R$ 9,90",2,https://drive.google.com/file/d/1PdN37ay38LHfdIz75txmVamLDEW66fQD/view,
-F028,L'Interdit EDP,Flaconetes,Givenchy,"R$ 9,90",1,https://drive.google.com/file/d/1n-QUKCDfxAY7B0cAlUu7nrrJC4GoYlO1/view,
-F029,One Million Red feminino,Flaconetes,Rabanne,"R$ 9,90",1,https://drive.google.com/file/d/1hjJlj7X7oyMxsYMDr_omfoG6FckvqTx7/view,
-F030,Bad Boy,Flaconetes,Carolina Herrera,"R$ 9,90",1,https://drive.google.com/file/d/1GKiObi2tL-hViwWvoW-73FTDYrTSvWWd/view,
-MIN001,Bad Boy Cobalt Elixir,Miniaturas,Carolina Herrera,"R$ 89,90",1,https://drive.google.com/file/d/1mzv_ullK5364U74wmWpkcEtaD2rYiuZc/view,
-MIN002,Bad Boy Cobalt Absolu,Miniaturas,Carolina Herrera,"R$ 89,90",1,https://drive.google.com/file/d/1rgaW5ZeBTAYzsQgOde-LtRfR7B-2EQNn/view,
-MIN003,Goddess Amber Vanilla,Miniaturas,Burberry,"R$ 119,90",1,https://drive.google.com/file/d/14eYoqo8M2N3KBwusSxqLKo010jsWtPMQ/view,
-MIN004,Jardin d’Égypte,Miniaturas,Chloé,"R$ 119,90",1,https://drive.google.com/file/d/1UWyVqIpE_uP5urexkJULBoaR6KsxPhMf/view,
-MIN005,Gorgeous!,Miniaturas,Michael Kors,"R$ 89,90",1,https://drive.google.com/file/d/1zcnXvMUueX7vB5MdMdD4VueGmn9-hueL/view,
-MIN006,Coach Eau de Toilette,Miniaturas,Coach,"R$ 99,90",1,https://drive.google.com/file/d/1pEVaRbRcn7OGo-Z58XGTFHAdJBDpAe3W/view,
-MIN007,1 Million Eau de Toilette,Miniaturas,Rabanne,"R$ 89,90",1,https://drive.google.com/file/d/1tVGevyiWFEujeckglnkboRy3kiaBJebf/view,
-MIN008,Phantom in Red,Miniaturas,Rabanne,"R$ 89,90",1,https://drive.google.com/file/d/1qOFhl9CR49oiWLXjli3riA6n0JFXMTXi/view,
-MIN009,Sauvage Eau de Parfum,Miniaturas,Dior,"R$ 129,90",5,https://drive.google.com/file/d/1-0yT14L6HPQLTpNTlqbWuFmF7UtXJNGt/view,
-MIN010,Stallion Leather Eau de Parfum,Miniaturas,Carolina Herrera,"R$ 119,90",1,https://drive.google.com/file/d/10uRJryCbFtyiE9e9JhEivWA6x8CMzDex/view,
-MIN011,Miss Dior Parfum,Miniaturas,Dior,"R$ 119,90",1,https://drive.google.com/file/d/1ShSuX5a5YArojUFHEAjesA0A3or9RCrc/view,https://drive.google.com/file/d/1c02CKS6vURFXEUAnuw2Ng-dbLhnrfF7H/view
-MIN012,Scandal Elixir,Miniaturas,Jean Paul Gaultier,"R$ 119,90",1,https://drive.google.com/file/d/14Giobg_7pHbhirpK-sqs0lv03NNEqfbx/view,https://drive.google.com/file/d/1Ki1uGxVGXbpaJwKf_Pb25OjNx1TwYbFS/view
-MIN013,1 Million Red,Miniaturas,Rabanne,"R$ 119,90",1,https://drive.google.com/file/d/1F2LCNPCR-CQJ-lM6_il_YavuEZER8H5Y/view,https://drive.google.com/file/d/1NMwDra_0MIOk2TXYy47h8Q0PZ6jFbEYM/view
-MIN014,Olympéa,Miniaturas,Rabanne,"R$ 119,90",2,https://drive.google.com/file/d/1EseGisGgrMPj0QgB0hhZtRNHAEAAqwGf/view,https://drive.google.com/file/d/1y5i7f9Vch95roh6o-cX6qdy1sD-6DydM/view
-MIN015,212 VIP Rosé,Miniaturas,Carolina Herrera,"R$ 119,90",1,https://drive.google.com/file/d/1-1HZfFHFAeBDb5X1wCNqDPY9HzdNn-R0/view,
-MIN016,Fame,Miniaturas,Rabanne,"R$ 119,90",3,https://drive.google.com/file/d/1j0crzY52O-DcEFilELGaqroEo5sDJl2B/view,https://drive.google.com/file/d/143fTbbbEH-LCjDLNhW4U1hgMCq4v4MlD/view
-MIN017,Irresistible,Miniaturas,Givenchy,"R$ 159,90",1,https://drive.google.com/file/d/1UhBa9P5thBSvdLrqV0za7b_OU0GHY5dU/view,
-MIN018,Toy 2,Miniaturas,Moschino,"R$ 159,90",1,https://drive.google.com/file/d/12G4Yd7EYYWZItVyotl4KPKKk4UqT7OJC/view,https://drive.google.com/file/d/1-jQ5nZqjjbXj-AV5yGuSF89cimhQ-W6e/view
-MIN019,For Her,Miniaturas,Narciso Rodriguez,"R$ 149,90",1,https://drive.google.com/file/d/10nVPffQRYJFTvIV6_XaZM1aCNzzOrB2F/view,
-MIN020,Daisy Wild Eau So Extra,Miniaturas,Marc Jacobs,"R$ 149,90",1,https://drive.google.com/file/d/1B1M3piD9QtRyYxC3cPU8mWbOYTshafmL/view,https://drive.google.com/file/d/19aNsi5OONcz59VnBWKESi1gX7f0arZZZ/view
-MIN021,Devotion,Miniaturas,Dolce & Gabbana,"R$ 139,90",3,https://drive.google.com/file/d/1HGCdGKz6NYSkkK-nsT2Y8S7hTLQtC5vq/view,
-MIN022,Devotion Pour Homme,Miniaturas,Dolce & Gabbana,"R$ 139,90",1,https://drive.google.com/file/d/1DSHo1Ig9hM_B7rA8psLFqSuJ_D-yG3Hw/view,
-MIN023,Flora Gorgeous Gardenia,Miniaturas,Gucci,"R$ 129,90",3,https://drive.google.com/file/d/1Dg9E3R1mlm0-wS9SnweDGai3e2uy3-Ob/view,
-MIN024,Flora Gorgeous Orchid,Miniaturas,Gucci,"R$ 129,90",2,https://drive.google.com/file/d/1ZqGPN3m_wDDLRUi_H05hlohRN4eOtrVE/view,
-MIN025,Flora Gorgeous Magnolia,Miniaturas,Gucci,"R$ 129,90",1,https://drive.google.com/file/d/12CfMyRNIMs0ZIGGBfdg-LKQ_gr1XuqAh/view,
-MIN026,Radical Essence,Miniaturas,Prada,"R$ 179,90",1,https://drive.google.com/file/d/1Fljkf9Aur_ZSz8lXMsLlANz94yLotRGq/view,https://drive.google.com/file/d/1OF1ScBf75fvWeInfglWGETxGdoaRva2_/view
-MIN027,Libre Eau de Parfum,Miniaturas,Yves Saint Laurent,"R$ 179,90",1,https://drive.google.com/file/d/1-CRIJlNWeK0TSnev_t2baJU8LHAHj8_W/view,
-CAN001,212 VIP Rosé,Canetas 10ml,Carolina Herrera,,1,https://drive.google.com/file/d/1qakkKysDe8dz_Ake0yWTs6nRNQfR_7P7/view,https://drive.google.com/file/d/1db-h70J86txjjuKLFSmZrNKOBePov8OV/view
-CAN002,Olympéa Elixir,Canetas 10ml,Rabanne,,2,https://drive.google.com/file/d/1psPAocpRQ95ZWJi1FyKzEJ2cPe7w-5SH/view,
-CAN003,Bad Boy Xtreme,Canetas 10ml,Carolina Herrera,,2,https://drive.google.com/file/d/1TdACGaZjqvD-_KUU0ErQRJB7c-fJ_xbO/view,
-CAN004,Bad Boy Cobalt tradicional,Canetas 10ml,Carolina Herrera,,1,https://drive.google.com/file/d/1PL_TM3qavfy-CfX3Ep_GPFmWURT2D-u3/view,
-CAN005,Shiseido EDP,Canetas 10ml,Shiseido,,1,https://drive.google.com/file/d/1WKgg4zRe1Cs9PXPUzRXRx-KFV4_lHBgI/view,
-CAN006,212 VIP Black,Canetas 10ml,Carolina Herrera,,1,https://drive.google.com/file/d/1M1BWNrNas0-eA30_08VdEpv9CpmUsxS5/view,
-CAN007,Invictus Parfum,Canetas 10ml,Rabanne,,1,https://drive.google.com/file/d/1Akphb2mrpDI9NCM5W4hRkxFdoSoVfEu5/view,
-CAN008,Invictus Elixir,Canetas 10ml,Rabanne,,1,https://drive.google.com/file/d/1PIwVcbhWA-vGpjV-Ad6DOEHvD2sO023J/view,
-CAN009,Good Girl Jasmine,Canetas 10ml,Carolina Herrera,,1,https://drive.google.com/file/d/143U4ifuV5kqeNi_uxjdYH0-LCx7ft1xN/view,
-CAN010,Gentleman Society masculino,Canetas 10ml,Givenchy,,1,https://drive.google.com/file/d/1ygKqYORyWFAjhgRfTpVr-LrfbCQm3vgt/view,
-CAN011,L'Interdit Parfum,Canetas 10ml,Givenchy,,1,https://drive.google.com/file/d/1ZQ9PYgvevWbewgyU21rspR9h8UaR9KVr/view,
-CAN012,L'Interdit Elixir,Canetas 10ml,Givenchy,,1,https://drive.google.com/file/d/16VuHArdqteLJPiLF_KIgT2Dy6XroIknO/view,
-CAN013,Kit caneta Phantom com Grip Pony,Canetas 10ml,Rabanne,,2,https://drive.google.com/file/d/1mMQrQCygzKWl5oDnVr6xrDzQQCCBX96g/view,
-CAN014,Fame Intense,Canetas 10ml,Rabanne,,2,https://drive.google.com/file/d/1EpgZJHqYxUzc5hr2dS89HDFlJg7aUODb/view,
-DEC001,Good Girl tradicional,Decants 5ml,Carolina Herrera,,,https://drive.google.com/file/d/1ubdu_9yfMw5KKnMBuaFughWggZ92rwpZ/view,
-DEC002,Chloé Love Story,Decants 5ml,Chloé,,,https://drive.google.com/file/d/1Eky6XDH2GVtEbww1X9L0GaRZ-IMaMNx4/view,
-DEC003,Euphoria Elixir,Decants 5ml,Calvin Klein,,,https://drive.google.com/file/d/1i78yJEwBbxUtaaZ2FPBvxtk-NxOaWvim/view,
-DEC004,Libre Intense,Decants 5ml,Yves Saint Laurent,,,https://drive.google.com/file/d/1c4v1iWqyd91ztlWHYpgTtsBCItXY1rb9/view,https://drive.google.com/file/d/1Bv2FHlBTLTuE3l1M8TFMymm7TtqA1EkS/view
-BOD001,Body Splash Amber Romance,Body Splash,Victoria's Secret,"R$ 99,90",3,img/produtos/BOD001.jpg,https://drive.google.com/file/d/1MFeggvBQudOz0i6Hq2RF61aPqnwSwSqb/view
-BOD002,Body Splash Romantic,Body Splash,Victoria's Secret,"R$ 99,90",3,img/produtos/BOD002.jpg,https://drive.google.com/file/d/1EuDpEWxYaxV3VyCIgygLh6l8uDv7dPmT/view
-BOD003,Body Splash Aqua Kiss,Body Splash,Victoria's Secret,"R$ 99,90",2,img/produtos/BOD003.jpg,https://drive.google.com/file/d/1fXhGzVhEZ10sGhRBIqMr8nVA9TpewLVW/view
-BOD004,Body Splash Temptation,Body Splash,Victoria's Secret,"R$ 99,90",3,img/produtos/BOD004.jpg,
-BOD005,Body Splash Rush,Body Splash,Victoria's Secret,"R$ 99,90",3,img/produtos/BOD005.jpg,https://drive.google.com/file/d/1rUZRyIxurSCSZqG5Z6HwqqATEnDieMHu/view
-BOD006,Body Splash Midnight Bloom,Body Splash,Victoria's Secret,"R$ 99,90",2,img/produtos/BOD006.jpg,https://drive.google.com/file/d/1xtDEjjwMKLJYrNysFgn5fo3KA1q0wRsd/view
-KIT001,Scandal Elixir com hidratante,Kits e Itens,Jean Paul Gaultier,,2,https://drive.google.com/file/d/1mVwOhhAxODFt8mE70lPYTyyMvw_RUnpU/view,https://drive.google.com/file/d/1ETHmRWvlzRHnXF4VNTFinMYNlrh60JAO/view
-KIT002,La Vie Est Belle Lancôme miniatura + hidratante,Kits e Itens,Lancôme,,1,https://drive.google.com/file/d/1Y2yhR3liXGw3-aiRq-CjclZ4yRhT-9CZ/view,
-KIT003,Shower gel Bad Boy Cobalt,Kits e Itens,Carolina Herrera,,1,https://drive.google.com/file/d/1ywnh9vdt43tCh_WRohuBB8hgkTldrBIr/view,
-KIT004,Miniatura Benefit Hoola / Bad Gal Bang 3g,Kits e Itens,Benefit,,1,https://drive.google.com/file/d/1MavFebKjyeCc2QGAmX-GSz-ZWFCCXnLa/view,
-KIT005,Porta-Cartões BOSS Parfums,Kits e Itens,BOSS,"R$ 69,90",1,https://drive.google.com/file/d/1lES8d8ndMrNUu4RRE6SLbZdyxBkKp2Kk/view,
-KIT006,Urso de Pelúcia Carolina Herrera – Edição Especial de Natal,Kits e Itens,Carolina Herrera,"R$ 159,90",1,https://drive.google.com/file/d/17nLzNgZ6nSYI7dJOVOwbC7UTnnYkDOM3/view,
-KIT007,Bolsa Transversal Boss Parfums,Kits e Itens,BOSS,"R$ 159,90",1,https://drive.google.com/file/d/12HUGqVPjLHQaZJM3UAfkmNczqDfcOYJA/view,
-KIT008,Necessaire Estampa Natal Carolina Herrera,Kits e Itens,Carolina Herrera,"R$ 99,90",2,https://drive.google.com/file/d/1gqkm5x_iY2i0Lp3C8dFTqJM1ZilhX2o1/view,`;
+const PRODUTOS_FALLBACK = `codigo,nome,categoria,marca,preco,qtd,foto,foto2,genero
+F001,Nina EDT,Flaconetes,Nina Ricci,"R$ 9,90",6,https://drive.google.com/file/d/1pCLilpKCbVBfMIAugPoz_vQWxCdNsQRB/view,,Feminino
+F002,Vénus de Nina Ricci,Flaconetes,Nina Ricci,"R$ 9,90",6,https://drive.google.com/file/d/13wwE1j_lu1g0VcwRw2q09tdUWFvJ1oB3/view,,Feminino
+F003,La Bomba Intense,Flaconetes,Carolina Herrera,"R$ 9,90",8,https://drive.google.com/file/d/1O3BI_SZgrqy3RBMQzhxbOkCVZXbomZZQ/view,https://drive.google.com/file/d/1xZt2XVfn26l27ICvIANouzSbv9KLk6Fw/view,Feminino
+F004,Flower,Flaconetes,Kenzo,"R$ 9,90",4,https://drive.google.com/file/d/1xwCEccoxa52kVEgXsEySCHtUxbjLPqMV/view,,Feminino
+F005,Libre Berry Crush,Flaconetes,Yves Saint Laurent,"R$ 9,90",4,https://drive.google.com/file/d/1eXDFime6_LLt5czlGAm6UIY5_QqGMcMg/view,,Feminino
+F006,Idôle Power EDP Intense,Flaconetes,Lancôme,"R$ 9,90",7,https://drive.google.com/file/d/1uoBM9OdEUiPfoEo4_B_EAn7QxbFbP59e/view,,Feminino
+F007,La Vie Est Belle L'Elixir,Flaconetes,Lancôme,"R$ 9,90",3,https://drive.google.com/file/d/1u17slWmEfUiDRHVqRed17obzqb3tz-tF/view,,Feminino
+F008,Paradigme,Flaconetes,Prada,"R$ 9,90",1,https://drive.google.com/file/d/11G9g3iE9vR9wTWq913cj6-AJRcaNzUWv/view,,Masculino
+F009,Ô de Lancôme Off Now EDT,Flaconetes,Lancôme,"R$ 9,90",1,https://drive.google.com/file/d/15Asgb5y_2kvkvg8kbegDkPl561fVtCsH/view,,Feminino
+F010,Olympéa Elixir,Flaconetes,Rabanne,"R$ 9,90",4,https://drive.google.com/file/d/1_1i0eribDon_MAiAmEHu_CDfK2nJrcQi/view,,Feminino
+F011,Scandal Elixir,Flaconetes,Jean Paul Gaultier,"R$ 9,90",7,https://drive.google.com/file/d/1lZ94y8KJHdL2FdQHpFCSU2VRUhdXfvrZ/view,,Feminino
+F012,L'Interdit Elixir,Flaconetes,Givenchy,"R$ 9,90",6,https://drive.google.com/file/d/1hatHq-XUW2h4GnOXtkRSpjimQxbyjMU4/view,,Feminino
+F013,J'adore Eau de Parfum,Flaconetes,Dior,"R$ 9,90",6,https://drive.google.com/file/d/1cQMdqEyWeM3lAjEy4ok_mbGufR-sk-e-/view,,Feminino
+F014,My Euphoria,Flaconetes,Calvin Klein,"R$ 9,90",1,https://drive.google.com/file/d/1KJYIO2PIbTIvGF-NdxV5hCD4hyqwEDYY/view,,Feminino
+F015,Sauvage EDT,Flaconetes,Dior,"R$ 9,90",2,https://drive.google.com/file/d/1hUfT0ew-W95rF-XE1Fny4LmGssuhs_dZ/view,,Masculino
+F016,Scandal EDP,Flaconetes,Jean Paul Gaultier,"R$ 9,90",6,https://drive.google.com/file/d/1tuzzVgRi5RUDRk5jzDU544emxd4hnbS-/view,,Feminino
+F017,Very Good Girl Elixir,Flaconetes,Carolina Herrera,"R$ 9,90",5,https://drive.google.com/file/d/1Tlhuel7MiMRagi0lrizyqlwdN7MWBD_A/view,,Feminino
+F018,Good Girl EDP,Flaconetes,Carolina Herrera,"R$ 9,90",3,https://drive.google.com/file/d/1aUCWCnL1kgigEK9Xzjjcw6W8867psXJp/view,,Feminino
+F019,One Million Black (lançamento),Flaconetes,Rabanne,"R$ 9,90",1,https://drive.google.com/file/d/1eR37qfkQcs-Mua3Ilvf7Qgbca9-E-RJ2/view,,Masculino
+F020,J'adore L'Or,Flaconetes,Dior,"R$ 9,90",2,https://drive.google.com/file/d/1hpn6rwODnnwYRCBGQBUtdR9XULXamOaO/view,,Feminino
+F021,Phantom EDT,Flaconetes,Rabanne,"R$ 9,90",1,https://drive.google.com/file/d/1KoiDZ7hH0flltG9Mj-oZySCHi4AWguf9/view,,Masculino
+F022,Phantom Elixir tradicional,Flaconetes,Rabanne,"R$ 9,90",1,https://drive.google.com/file/d/1HvMFw2BJiubHv3rblyQ9qXYoZhopSNNi/view,,Masculino
+F023,Nina Le Parfum,Flaconetes,Nina Ricci,"R$ 9,90",1,https://drive.google.com/file/d/1UnFDbEm-xUpGxaYwSH_Ci1_83iM-f4SE/view,,Feminino
+F024,212 Heroes,Flaconetes,Carolina Herrera,"R$ 9,90",2,https://drive.google.com/file/d/1SnJJ_kvNytzO_Up2De2zLcMECnhZ0rsp/view,,Masculino
+F025,Les Belles de Nina,Flaconetes,Nina Ricci,"R$ 9,90",2,https://drive.google.com/file/d/1ZXkfkXlbOzKD7m8bM3BkJpVl0unDks0O/view,,Feminino
+F026,Fame in Love,Flaconetes,Rabanne,"R$ 9,90",2,https://drive.google.com/file/d/11b3NTgLz94ZLcHMpn_yReKxuh40-qSFI/view,,Feminino
+F027,Very Good Girl Glam,Flaconetes,Carolina Herrera,"R$ 9,90",2,https://drive.google.com/file/d/1PdN37ay38LHfdIz75txmVamLDEW66fQD/view,,Feminino
+F028,L'Interdit EDP,Flaconetes,Givenchy,"R$ 9,90",1,https://drive.google.com/file/d/1n-QUKCDfxAY7B0cAlUu7nrrJC4GoYlO1/view,,Feminino
+F029,One Million Red feminino,Flaconetes,Rabanne,"R$ 9,90",1,https://drive.google.com/file/d/1hjJlj7X7oyMxsYMDr_omfoG6FckvqTx7/view,,Feminino
+F030,Bad Boy,Flaconetes,Carolina Herrera,"R$ 9,90",1,https://drive.google.com/file/d/1GKiObi2tL-hViwWvoW-73FTDYrTSvWWd/view,,Masculino
+MIN001,Bad Boy Cobalt Elixir,Miniaturas,Carolina Herrera,"R$ 89,90",1,https://drive.google.com/file/d/1mzv_ullK5364U74wmWpkcEtaD2rYiuZc/view,,Masculino
+MIN002,Bad Boy Cobalt Absolu,Miniaturas,Carolina Herrera,"R$ 89,90",1,https://drive.google.com/file/d/1txrhzsABQmkwnfe0uZn3mruLwXgMNxhW/view,,Masculino
+MIN003,Goddess Amber Vanilla,Miniaturas,Burberry,"R$ 119,90",1,https://drive.google.com/file/d/14eYoqo8M2N3KBwusSxqLKo010jsWtPMQ/view,,Feminino
+MIN004,Jardin d’Égypte,Miniaturas,Chloé,"R$ 119,90",1,https://drive.google.com/file/d/1UWyVqIpE_uP5urexkJULBoaR6KsxPhMf/view,,Feminino
+MIN005,Gorgeous!,Miniaturas,Michael Kors,"R$ 89,90",1,https://drive.google.com/file/d/1zcnXvMUueX7vB5MdMdD4VueGmn9-hueL/view,,Feminino
+MIN006,Coach Eau de Toilette,Miniaturas,Coach,"R$ 99,90",1,https://drive.google.com/file/d/1pEVaRbRcn7OGo-Z58XGTFHAdJBDpAe3W/view,,Feminino
+MIN007,1 Million Eau de Toilette,Miniaturas,Rabanne,"R$ 89,90",1,https://drive.google.com/file/d/1tVGevyiWFEujeckglnkboRy3kiaBJebf/view,,Masculino
+MIN008,Phantom in Red,Miniaturas,Rabanne,"R$ 89,90",1,https://drive.google.com/file/d/1qOFhl9CR49oiWLXjli3riA6n0JFXMTXi/view,,Masculino
+MIN009,Sauvage Eau de Parfum,Miniaturas,Dior,"R$ 129,90",5,https://drive.google.com/file/d/1-0yT14L6HPQLTpNTlqbWuFmF7UtXJNGt/view,,Masculino
+MIN010,Stallion Leather Eau de Parfum,Miniaturas,Carolina Herrera,"R$ 119,90",1,https://drive.google.com/file/d/10uRJryCbFtyiE9e9JhEivWA6x8CMzDex/view,,Masculino
+MIN011,Miss Dior Parfum,Miniaturas,Dior,"R$ 119,90",1,https://drive.google.com/file/d/1ShSuX5a5YArojUFHEAjesA0A3or9RCrc/view,https://drive.google.com/file/d/1c02CKS6vURFXEUAnuw2Ng-dbLhnrfF7H/view,Feminino
+MIN012,Scandal Elixir,Miniaturas,Jean Paul Gaultier,"R$ 119,90",1,https://drive.google.com/file/d/14Giobg_7pHbhirpK-sqs0lv03NNEqfbx/view,https://drive.google.com/file/d/1Ki1uGxVGXbpaJwKf_Pb25OjNx1TwYbFS/view,Feminino
+MIN013,1 Million Red,Miniaturas,Rabanne,"R$ 119,90",1,https://drive.google.com/file/d/1F2LCNPCR-CQJ-lM6_il_YavuEZER8H5Y/view,https://drive.google.com/file/d/1NMwDra_0MIOk2TXYy47h8Q0PZ6jFbEYM/view,Masculino
+MIN014,Olympéa,Miniaturas,Rabanne,"R$ 119,90",2,https://drive.google.com/file/d/1EseGisGgrMPj0QgB0hhZtRNHAEAAqwGf/view,https://drive.google.com/file/d/1y5i7f9Vch95roh6o-cX6qdy1sD-6DydM/view,Feminino
+MIN015,212 VIP Rosé,Miniaturas,Carolina Herrera,"R$ 119,90",1,https://drive.google.com/file/d/1-1HZfFHFAeBDb5X1wCNqDPY9HzdNn-R0/view,,Feminino
+MIN016,Fame,Miniaturas,Rabanne,"R$ 119,90",3,https://drive.google.com/file/d/1j0crzY52O-DcEFilELGaqroEo5sDJl2B/view,https://drive.google.com/file/d/143fTbbbEH-LCjDLNhW4U1hgMCq4v4MlD/view,Feminino
+MIN017,Irresistible,Miniaturas,Givenchy,"R$ 159,90",1,https://drive.google.com/file/d/1UhBa9P5thBSvdLrqV0za7b_OU0GHY5dU/view,,Feminino
+MIN018,Toy 2,Miniaturas,Moschino,"R$ 159,90",1,https://drive.google.com/file/d/12G4Yd7EYYWZItVyotl4KPKKk4UqT7OJC/view,https://drive.google.com/file/d/1-jQ5nZqjjbXj-AV5yGuSF89cimhQ-W6e/view,Feminino
+MIN019,For Her,Miniaturas,Narciso Rodriguez,"R$ 149,90",1,https://drive.google.com/file/d/10nVPffQRYJFTvIV6_XaZM1aCNzzOrB2F/view,,Feminino
+MIN020,Daisy Wild Eau So Extra,Miniaturas,Marc Jacobs,"R$ 149,90",1,https://drive.google.com/file/d/1B1M3piD9QtRyYxC3cPU8mWbOYTshafmL/view,https://drive.google.com/file/d/19aNsi5OONcz59VnBWKESi1gX7f0arZZZ/view,Feminino
+MIN021,Devotion,Miniaturas,Dolce & Gabbana,"R$ 139,90",3,https://drive.google.com/file/d/1HGCdGKz6NYSkkK-nsT2Y8S7hTLQtC5vq/view,,Feminino
+MIN022,Devotion Pour Homme,Miniaturas,Dolce & Gabbana,"R$ 139,90",1,https://drive.google.com/file/d/1DSHo1Ig9hM_B7rA8psLFqSuJ_D-yG3Hw/view,,Masculino
+MIN023,Flora Gorgeous Gardenia,Miniaturas,Gucci,"R$ 129,90",3,https://drive.google.com/file/d/19W4caq5-FgXY1-WtpzNR-Yojbb_S7N4x/view,,Feminino
+MIN024,Flora Gorgeous Orchid,Miniaturas,Gucci,"R$ 129,90",2,https://drive.google.com/file/d/1W0CyS5TdUjMd2plSSlQHk61YtFhKG02h/view,,Feminino
+MIN025,Flora Gorgeous Magnolia,Miniaturas,Gucci,"R$ 129,90",1,https://drive.google.com/file/d/12CfMyRNIMs0ZIGGBfdg-LKQ_gr1XuqAh/view,,Feminino
+MIN026,Radical Essence,Miniaturas,Prada,"R$ 179,90",1,https://drive.google.com/file/d/1Fljkf9Aur_ZSz8lXMsLlANz94yLotRGq/view,https://drive.google.com/file/d/1OF1ScBf75fvWeInfglWGETxGdoaRva2_/view,Feminino
+MIN027,Libre Eau de Parfum,Miniaturas,Yves Saint Laurent,"R$ 179,90",1,https://drive.google.com/file/d/1-CRIJlNWeK0TSnev_t2baJU8LHAHj8_W/view,,Feminino
+CAN001,212 VIP Rosé,Canetas 10ml,Carolina Herrera,"R$ 129,90",1,https://drive.google.com/file/d/1qakkKysDe8dz_Ake0yWTs6nRNQfR_7P7/view,https://drive.google.com/file/d/1db-h70J86txjjuKLFSmZrNKOBePov8OV/view,Feminino
+CAN002,Olympéa Elixir,Canetas 10ml,Rabanne,"R$ 129,90",2,https://drive.google.com/file/d/1psPAocpRQ95ZWJi1FyKzEJ2cPe7w-5SH/view,,Feminino
+CAN003,Bad Boy Xtreme,Canetas 10ml,Carolina Herrera,"R$ 129,90",2,https://drive.google.com/file/d/1TdACGaZjqvD-_KUU0ErQRJB7c-fJ_xbO/view,,Masculino
+CAN004,Bad Boy Cobalt tradicional,Canetas 10ml,Carolina Herrera,"R$ 129,90",1,https://drive.google.com/file/d/1PL_TM3qavfy-CfX3Ep_GPFmWURT2D-u3/view,,Masculino
+CAN006,212 VIP Black,Canetas 10ml,Carolina Herrera,"R$ 129,90",1,https://drive.google.com/file/d/1M1BWNrNas0-eA30_08VdEpv9CpmUsxS5/view,,Masculino
+CAN007,Invictus Parfum,Canetas 10ml,Rabanne,"R$ 129,90",1,https://drive.google.com/file/d/1Akphb2mrpDI9NCM5W4hRkxFdoSoVfEu5/view,,Masculino
+CAN008,Invictus Elixir,Canetas 10ml,Rabanne,"R$ 129,90",1,https://drive.google.com/file/d/1PIwVcbhWA-vGpjV-Ad6DOEHvD2sO023J/view,,Masculino
+CAN009,Good Girl Jasmine,Canetas 10ml,Carolina Herrera,"R$ 149,90",1,https://drive.google.com/file/d/143U4ifuV5kqeNi_uxjdYH0-LCx7ft1xN/view,,Feminino
+CAN010,Gentleman Society masculino,Canetas 10ml,Givenchy,"R$ 149,90",1,https://drive.google.com/file/d/1ygKqYORyWFAjhgRfTpVr-LrfbCQm3vgt/view,,Masculino
+CAN011,L'Interdit Parfum,Canetas 10ml,Givenchy,"R$ 149,90",1,https://drive.google.com/file/d/1ZQ9PYgvevWbewgyU21rspR9h8UaR9KVr/view,,Feminino
+CAN012,L'Interdit Elixir,Canetas 10ml,Givenchy,"R$ 149,90",1,https://drive.google.com/file/d/16VuHArdqteLJPiLF_KIgT2Dy6XroIknO/view,,Feminino
+CAN013,Kit caneta Phantom com Grip Phone,Canetas 10ml,Rabanne,"R$ 149,90",2,https://drive.google.com/file/d/1mMQrQCygzKWl5oDnVr6xrDzQQCCBX96g/view,,Masculino
+CAN014,Fame Intense,Canetas 10ml,Rabanne,"R$ 149,90",2,https://drive.google.com/file/d/1EpgZJHqYxUzc5hr2dS89HDFlJg7aUODb/view,,Feminino
+DEC001,Good Girl tradicional,Decants 5ml,Carolina Herrera,"R$ 49,90",,https://drive.google.com/file/d/1ubdu_9yfMw5KKnMBuaFughWggZ92rwpZ/view,,Feminino
+DEC002,Chloé Love Story,Decants 5ml,Chloé,"R$ 49,90",,https://drive.google.com/file/d/1Eky6XDH2GVtEbww1X9L0GaRZ-IMaMNx4/view,,Feminino
+DEC003,Euphoria Elixir,Decants 5ml,Calvin Klein,"R$ 49,90",,https://drive.google.com/file/d/1i78yJEwBbxUtaaZ2FPBvxtk-NxOaWvim/view,,Feminino
+DEC004,Libre Intense,Decants 5ml,Yves Saint Laurent,"R$ 64,90",,https://drive.google.com/file/d/1c4v1iWqyd91ztlWHYpgTtsBCItXY1rb9/view,https://drive.google.com/file/d/1Bv2FHlBTLTuE3l1M8TFMymm7TtqA1EkS/view,Feminino
+BOD001,Body Splash Amber Romance,Body Splash,Victoria's Secret,"R$ 99,90",3,img/produtos/BOD001.jpg,https://drive.google.com/file/d/1MFeggvBQudOz0i6Hq2RF61aPqnwSwSqb/view,Feminino
+BOD002,Body Splash Romantic,Body Splash,Victoria's Secret,"R$ 99,90",3,img/produtos/BOD002.jpg,https://drive.google.com/file/d/1EuDpEWxYaxV3VyCIgygLh6l8uDv7dPmT/view,Feminino
+BOD003,Body Splash Aqua Kiss,Body Splash,Victoria's Secret,"R$ 99,90",2,img/produtos/BOD003.jpg,https://drive.google.com/file/d/1fXhGzVhEZ10sGhRBIqMr8nVA9TpewLVW/view,Feminino
+BOD004,Body Splash Temptation,Body Splash,Victoria's Secret,"R$ 99,90",3,img/produtos/BOD004.jpg,,Feminino
+BOD005,Body Splash Rush,Body Splash,Victoria's Secret,"R$ 99,90",3,img/produtos/BOD005.jpg,https://drive.google.com/file/d/1rUZRyIxurSCSZqG5Z6HwqqATEnDieMHu/view,Feminino
+BOD006,Body Splash Midnight Bloom,Body Splash,Victoria's Secret,"R$ 99,90",2,img/produtos/BOD006.jpg,https://drive.google.com/file/d/1xtDEjjwMKLJYrNysFgn5fo3KA1q0wRsd/view,Feminino
+KIT001,Scandal Elixir com hidratante,Kits e Itens,Jean Paul Gaultier,,2,https://drive.google.com/file/d/1FVQMRL0dl2UyyHzEAnhYtYQeoC0HrWgV/view,https://drive.google.com/file/d/1ETHmRWvlzRHnXF4VNTFinMYNlrh60JAO/view,Feminino
+KIT002,La Vie Est Belle Lancôme miniatura + hidratante,Kits e Itens,Lancôme,,1,https://drive.google.com/file/d/1YgxvQ2CMlezCE4b8qezM8aRXehxShaQA/view,,Feminino
+KIT003,Shower gel Bad Boy Cobalt,Kits e Itens,Carolina Herrera,,1,https://drive.google.com/file/d/1ywnh9vdt43tCh_WRohuBB8hgkTldrBIr/view,,Masculino
+KIT004,Miniatura Benefit BADgal BANG 3g,Kits e Itens,Benefit,,1,https://drive.google.com/file/d/1XUGE5x70dMLXTfvU8-5D1Fzm5ZSg_Edi/view,https://drive.google.com/file/d/1OeZ-J_1Yd1K6Rc6WA9oD_S7fXmZU-ACd/view,Feminino
+KIT005,Porta-Cartões BOSS Parfums,Kits e Itens,BOSS,"R$ 69,90",1,https://drive.google.com/file/d/1lES8d8ndMrNUu4RRE6SLbZdyxBkKp2Kk/view,,Unissex
+KIT006,Urso de Pelúcia Carolina Herrera – Edição Especial de Natal,Kits e Itens,Carolina Herrera,"R$ 159,90",1,https://drive.google.com/file/d/1NmhFP8mihGE0RMI2ZPdNZriUZq9qGwIy/view,,Unissex
+KIT007,Bolsa Transversal Boss Parfums,Kits e Itens,BOSS,"R$ 159,90",1,https://drive.google.com/file/d/12HUGqVPjLHQaZJM3UAfkmNczqDfcOYJA/view,,Unissex
+KIT008,Necessaire Estampa Natal Carolina Herrera,Kits e Itens,Carolina Herrera,"R$ 99,90",2,https://drive.google.com/file/d/1gqkm5x_iY2i0Lp3C8dFTqJM1ZilhX2o1/view,,Unissex`;
 
 /* =========================================================
    LEITURA DA PLANILHA
@@ -589,6 +603,14 @@ function idCategoria(valor) {
   if (v.includes("decant")) return "decants";
   if (v.includes("body") || v.includes("splash")) return "body";
   return "kits";
+}
+
+/* Coluna "genero": Feminino, Masculino ou Unissex (vazio = aparece nos dois filtros) */
+function idGenero(valor) {
+  const v = semAcento(valor);
+  if (v.startsWith("fem")) return "feminino";
+  if (v.startsWith("mas")) return "masculino";
+  return v ? "unissex" : "";
 }
 
 /* Aceita "R$ 9,90", "9,90", "9.9" ou vazio */
@@ -629,6 +651,7 @@ function csvParaProdutos(texto) {
       marca: val(l, "marca") || "Outras",
       preco: formatarPreco(val(l, "preco")),
       qtd: q === "" || isNaN(Number(q)) ? null : Number(q),
+      genero: idGenero(val(l, "genero")),
       img: fotos[0] || ""
     };
   }).filter(Boolean);
@@ -702,7 +725,7 @@ async function carregarCupons() {
 /* =========================================================
    ESTADO E HELPERS
    ========================================================= */
-const estado = { busca: "", categoria: "todos", marca: "todas", disponivel: false };
+const estado = { busca: "", categoria: "todos", marca: "todas", disponivel: false, genero: "todos" };
 const $ = s => document.querySelector(s);
 const nomeCat = id => (CATEGORIAS.find(c => c.id === id) || {}).nome || "";
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -781,6 +804,7 @@ function filtrar() {
   return visiveis().filter(p =>
     (estado.categoria === "todos" || p.categoria === estado.categoria) &&
     (estado.marca === "todas" || p.marca === estado.marca) &&
+    (estado.genero === "todos" || p.genero === estado.genero || p.genero === "unissex" || !p.genero) &&
     (!estado.disponivel || (p.qtd !== null && p.qtd > 0)) &&
     (!q || norm(nomeCompleto(p) + " " + p.marca).includes(q))
   );
@@ -823,7 +847,12 @@ function renderGrid() {
   $("#contador").textContent = txt;
   $("#contadorMobile").textContent = txt;
   $("#tituloCategoria").textContent = estado.categoria === "todos" ? "Todos os produtos" : nomeCat(estado.categoria);
-  const ativos = (estado.categoria !== "todos") + (estado.marca !== "todas") + estado.disponivel + (estado.busca.trim() !== "");
+  document.querySelectorAll("[data-genero]").forEach(b => {
+    const on = b.dataset.genero === estado.genero;
+    b.classList.toggle("ativo", on);
+    b.setAttribute("aria-pressed", on);
+  });
+  const ativos = (estado.categoria !== "todos") + (estado.marca !== "todas") + estado.disponivel + (estado.genero !== "todos") + (estado.busca.trim() !== "");
   $("#badgeFiltros").textContent = ativos;
   $("#badgeFiltros").classList.toggle("hidden", !ativos);
   if (window.lucide) lucide.createIcons();
@@ -849,6 +878,10 @@ document.addEventListener("click", e => {
 $("#filtroCategorias").addEventListener("change", e => setCategoria(e.target.value));
 $("#filtroMarca").addEventListener("change", e => { estado.marca = e.target.value; renderGrid(); });
 $("#filtroDisponivel").addEventListener("change", e => { estado.disponivel = e.target.checked; renderGrid(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-genero]");
+  if (b) { estado.genero = b.dataset.genero; renderGrid(); }
+});
 ["#busca", "#buscaHeader", "#buscaMobile"].forEach(s =>
   $(s).addEventListener("input", e => setBusca(e.target.value, s)));
 ["#buscaHeader", "#buscaMobile"].forEach(s =>
@@ -858,7 +891,7 @@ $("#btnBuscaMobile").addEventListener("click", () => {
   if (!$("#buscaMobileWrap").classList.contains("hidden")) $("#buscaMobile").focus();
 });
 $("#btnLimpar").addEventListener("click", () => {
-  Object.assign(estado, { busca: "", categoria: "todos", marca: "todas", disponivel: false });
+  Object.assign(estado, { busca: "", categoria: "todos", marca: "todas", disponivel: false, genero: "todos" });
   setBusca("");
   $("#filtroDisponivel").checked = false;
   renderMarcas(); atualizar();
