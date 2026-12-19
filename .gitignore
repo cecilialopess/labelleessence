@@ -1,0 +1,6 @@
+# Arquivos internos que não vão para o GitHub
+*.pdf
+*.md
+!README.md
+Gemini_Generated_Image_*
+screencapture-*

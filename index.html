@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La'Belle Essence — Catálogo de Perfumes</title>
+<meta name="description" content="La'Belle Essence: flaconetes, miniaturas, canetas 10ml, decants e body splashes de perfumes originais. Enviamos para todo o Brasil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          rose: { DEFAULT: '#E87A90', soft: '#F7DCE0' },
+          plum: '#4A1F2C',
+          gold: '#D4AF9A',
+          cream: '#FCF9F9',
+          ink: '#3A3535',
+          sage: '#6B8E78'
+        },
+        fontFamily: {
+          serif: ['Lora', 'serif'],
+          script: ['"Pinyon Script"', 'cursive'],
+          sans: ['Jost', 'sans-serif']
+        },
+        borderRadius: { sm: '4px', DEFAULT: '5px' }
+      }
+    }
+  };
+</script>
+<style>
+  body { background:#FCF9F9; color:#3A3535; font-family:Jost, sans-serif; -webkit-font-smoothing:antialiased; }
+  .caps { text-transform:uppercase; letter-spacing:0.15em; }
+  .hairline { border-color: rgba(212,175,154,0.45); }
+  [data-lucide], svg.lucide { stroke-width:1.25px; }
+  .btn-plum { background:#4A1F2C; color:#fff; border-radius:4px; transition:background .25s ease; }
+  .btn-plum:hover { background:#E87A90; }
+  .nav-link { position:relative; padding:.35rem 0; white-space:nowrap; }
+  .nav-link::after { content:""; position:absolute; left:0; right:0; bottom:-2px; height:1px; background:#E87A90; transform:scaleX(0); transition:transform .25s ease; }
+  .nav-link:hover::after, .nav-link.active::after { transform:scaleX(1); }
+  .nav-link.active { color:#4A1F2C; font-weight:600; }
+  .no-scrollbar::-webkit-scrollbar { display:none; }
+  .no-scrollbar { scrollbar-width:none; }
+  .card { background:#fff; border:1px solid rgba(212,175,154,0.35); border-radius:6px; transition:border-color .25s ease, transform .25s ease; }
+  .card:hover { border-color:rgba(212,175,154,0.9); transform:translateY(-2px); }
+  .chk { appearance:none; width:14px; height:14px; border:1px solid #D4AF9A; border-radius:3px; display:inline-grid; place-content:center; flex-shrink:0; cursor:pointer; background:#fff; }
+  .chk:checked { background:#4A1F2C; border-color:#4A1F2C; }
+  .chk:checked::after { content:""; width:7px; height:4px; border-left:1.5px solid #fff; border-bottom:1.5px solid #fff; transform:rotate(-45deg) translate(1px,-1px); }
+  .fade-in { animation:fade .4s ease both; }
+  @keyframes fade { from { opacity:0; transform:translateY(6px);} to { opacity:1; transform:none; } }
+  .drawer { transition:transform .3s ease; }
+  input:focus, select:focus { outline:none; border-color:#E87A90 !important; }
+</style>
+</head>
+<body>
+
+<!-- 1. BARRA DE AVISO -->
+<div class="bg-plum text-white text-[10px] sm:text-[11px] caps text-center py-2.5 px-4 font-light">
+  Enviamos para todo o Brasil <span class="mx-2 text-gold">•</span> Atendimento VIP pelo WhatsApp
+</div>
+
+<!-- FAIXA DA LOGO -->
+<section id="faixaLogo" class="relative overflow-hidden" style="background:#E27189;">
+  <img src="img/flores-esq.png" alt="" aria-hidden="true" class="pointer-events-none absolute left-0 bottom-0 h-[85%] w-auto opacity-80 sm:opacity-100">
+  <img src="img/flores-dir.png" alt="" aria-hidden="true" class="pointer-events-none absolute right-0 top-0 h-full w-auto opacity-80 sm:opacity-100">
+  <a href="#" class="relative flex justify-center py-4 sm:py-5" aria-label="La'Belle Essence — início">
+    <img src="img/logo-sem-fundo.png" alt="La'Belle Essence" class="h-20 sm:h-28 lg:h-32 w-auto select-none">
+  </a>
+</section>
+
+<!-- 2. HEADER -->
+<header class="bg-cream/95 backdrop-blur sticky top-0 z-40 border-b hairline">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="grid grid-cols-[1fr_auto_1fr] items-center h-14 sm:h-16">
+      <div class="flex items-center">
+        <button id="btnMenuMobile" class="md:hidden p-2 -ml-2 text-plum" aria-label="Abrir filtros">
+          <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <a href="#" id="nomeFixo" class="text-center select-none opacity-0 pointer-events-none transition-opacity duration-300" aria-label="La'Belle Essence — início">
+        <span class="font-script text-plum text-[28px] sm:text-[34px] leading-none whitespace-nowrap">La'Belle <span class="text-rose">Essence</span></span>
+      </a>
+      <div class="flex items-center justify-end gap-1 sm:gap-3">
+        <div class="relative hidden lg:block">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gold"></i>
+          <input id="buscaHeader" type="search" placeholder="Buscar perfume ou marca" class="w-56 pl-9 pr-3 py-2 text-xs bg-white border hairline rounded-sm placeholder:text-ink/40">
+        </div>
+        <button id="btnBuscaMobile" class="lg:hidden p-2 text-plum" aria-label="Buscar">
+          <i data-lucide="search" class="w-5 h-5"></i>
+        </button>
+        <a id="linkWhatsHeader" target="_blank" rel="noopener" class="p-2 text-plum hover:text-rose transition-colors" aria-label="WhatsApp">
+          <i data-lucide="message-circle" class="w-5 h-5"></i>
+        </a>
+      </div>
+    </div>
+    <nav class="border-t hairline">
+      <ul id="menuCategorias" class="flex gap-6 sm:gap-8 md:justify-center overflow-x-auto no-scrollbar py-3.5 text-[10.5px] sm:text-[11px] caps text-ink/75"></ul>
+    </nav>
+  </div>
+  <!-- busca mobile -->
+  <div id="buscaMobileWrap" class="hidden lg:hidden border-t hairline bg-cream px-4 py-3">
+    <div class="relative">
+      <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gold"></i>
+      <input id="buscaMobile" type="search" placeholder="Buscar perfume ou marca" class="w-full pl-9 pr-3 py-2.5 text-sm bg-white border hairline rounded-sm">
+    </div>
+  </div>
+</header>
+
+<!-- 3. HERO -->
+<section class="relative overflow-hidden" style="background:linear-gradient(135deg,#FCF9F9 0%,#F7DCE0 55%,#EBC3CC 100%);">
+  <div class="absolute -right-24 -top-24 w-[420px] h-[420px] rounded-full opacity-40" style="background:radial-gradient(circle,#E87A90 0%,transparent 65%);"></div>
+  <div class="absolute -left-32 bottom-[-180px] w-[460px] h-[460px] rounded-full opacity-25" style="background:radial-gradient(circle,#4A1F2C 0%,transparent 65%);"></div>
+  <div class="relative max-w-7xl mx-auto px-6 py-20 sm:py-28 lg:py-32 text-center">
+    <p class="caps text-[10px] sm:text-[11px] text-plum/70 mb-5">Perfumaria fina • Originais</p>
+    <h1 class="font-script text-plum text-[46px] leading-[1.2] sm:text-6xl lg:text-7xl font-normal max-w-3xl mx-auto">
+      A <em class="text-rose not-italic">essência</em> da sua <em class="text-rose not-italic">elegância</em>
+    </h1>
+    <p class="mt-6 text-sm sm:text-[15px] text-ink/70 max-w-md mx-auto leading-relaxed font-light">
+      Flaconetes, miniaturas e decants das fragrâncias mais desejadas, para você experimentar antes de se apaixonar.
+    </p>
+    <a href="#catalogo" class="btn-plum inline-flex items-center gap-2 mt-10 px-9 py-4 text-[11px] caps font-medium">
+      Explorar catálogo <i data-lucide="arrow-right" class="w-4 h-4"></i>
+    </a>
+  </div>
+</section>
+
+<!-- 4. ATALHOS RÁPIDOS -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+  <div id="atalhos" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"></div>
+</section>
+
+<!-- 5/6. CATÁLOGO -->
+<section id="catalogo" class="max-w-7xl mx-auto px-4 sm:px-6 pb-20 scroll-mt-40">
+  <div class="text-center mb-10 sm:mb-14">
+    <p class="caps text-[10px] text-rose mb-3">Nosso catálogo</p>
+    <h2 class="font-script text-plum text-[40px] sm:text-5xl font-normal leading-tight">Fragrâncias selecionadas</h2>
+  </div>
+
+  <div class="flex items-center justify-between mb-6 md:hidden">
+    <button id="btnFiltrosMobile" class="flex items-center gap-2 border hairline bg-white px-4 py-2.5 text-[11px] caps text-plum rounded-sm">
+      <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Filtros <span id="badgeFiltros" class="hidden bg-rose text-white text-[9px] px-1.5 py-0.5 rounded-sm"></span>
+    </button>
+    <span id="contadorMobile" class="text-xs text-ink/60"></span>
+  </div>
+
+  <div class="flex gap-10">
+    <!-- SIDEBAR / DRAWER -->
+    <div id="drawerOverlay" class="fixed inset-0 bg-plum/40 z-50 hidden md:hidden"></div>
+    <aside id="filtros" class="drawer fixed md:static inset-y-0 left-0 z-50 w-[85%] max-w-xs md:w-60 bg-cream md:bg-transparent -translate-x-full md:translate-x-0 overflow-y-auto md:overflow-visible p-6 md:p-0 shrink-0">
+      <div class="flex items-center justify-between mb-8 md:hidden">
+        <span class="font-serif text-xl text-plum">Filtros</span>
+        <button id="btnFecharDrawer" class="p-2 -mr-2 text-plum" aria-label="Fechar filtros"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="md:sticky md:top-48 space-y-8">
+        <div>
+          <label class="caps text-[10px] text-plum font-semibold block mb-3" for="busca">Buscar</label>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gold"></i>
+            <input id="busca" type="search" placeholder="Nome ou marca" class="w-full pl-9 pr-3 py-2.5 text-sm bg-white border hairline rounded-sm">
+          </div>
+        </div>
+        <div>
+          <p class="caps text-[10px] text-plum font-semibold mb-3">Categoria</p>
+          <div id="filtroCategorias" class="space-y-2.5 text-sm"></div>
+        </div>
+        <div>
+          <label class="caps text-[10px] text-plum font-semibold block mb-3" for="filtroMarca">Marca</label>
+          <select id="filtroMarca" class="w-full px-3 py-2.5 text-sm bg-white border hairline rounded-sm"></select>
+        </div>
+        <div>
+          <p class="caps text-[10px] text-plum font-semibold mb-3">Disponibilidade</p>
+          <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+            <input id="filtroDisponivel" type="checkbox" class="chk"> Somente em estoque
+          </label>
+        </div>
+        <button id="btnLimpar" class="w-full border border-plum text-plum py-2.5 text-[10px] caps rounded-sm hover:bg-plum hover:text-white transition-colors">Limpar filtros</button>
+        <button id="btnAplicarMobile" class="md:hidden w-full btn-plum py-3 text-[11px] caps">Ver resultados</button>
+      </div>
+    </aside>
+
+    <!-- GRID -->
+    <div class="flex-1 min-w-0">
+      <div class="hidden md:flex items-center justify-between mb-6 pb-4 border-b hairline">
+        <span id="contador" class="text-xs text-ink/60"></span>
+        <span id="tituloCategoria" class="caps text-[10px] text-plum"></span>
+      </div>
+      <div id="grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6"></div>
+      <div id="vazio" class="hidden text-center py-20">
+        <i data-lucide="flower-2" class="w-8 h-8 text-gold mx-auto mb-4"></i>
+        <p class="font-serif text-xl text-plum mb-2">Nenhum perfume encontrado</p>
+        <p class="text-sm text-ink/60 mb-6">Fale com a gente: podemos encontrar a fragrância que você procura.</p>
+        <a id="linkWhatsVazio" target="_blank" rel="noopener" class="btn-plum inline-block px-6 py-3 text-[10px] caps">Falar no WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. FAIXA DE CONFIANÇA -->
+<section class="border-y hairline bg-white">
+  <div class="max-w-7xl mx-auto px-6 py-12 sm:py-14 grid grid-cols-1 sm:grid-cols-3 gap-10 text-center">
+    <div>
+      <i data-lucide="gem" class="w-7 h-7 text-rose mx-auto mb-4"></i>
+      <p class="caps text-[11px] text-plum font-semibold mb-1.5">Perfumes Originais</p>
+      <p class="text-xs text-ink/60 font-light">Procedência garantida em cada gota</p>
+    </div>
+    <div>
+      <i data-lucide="package-check" class="w-7 h-7 text-rose mx-auto mb-4"></i>
+      <p class="caps text-[11px] text-plum font-semibold mb-1.5">Entrega Garantida</p>
+      <p class="text-xs text-ink/60 font-light">Enviamos com cuidado para todo o Brasil</p>
+    </div>
+    <div>
+      <i data-lucide="sparkles" class="w-7 h-7 text-rose mx-auto mb-4"></i>
+      <p class="caps text-[11px] text-plum font-semibold mb-1.5">Atendimento VIP</p>
+      <p class="text-xs text-ink/60 font-light">Consultoria personalizada no WhatsApp</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. RODAPÉ -->
+<footer class="bg-plum text-white/80">
+  <div class="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 sm:grid-cols-3 gap-10 text-center sm:text-left">
+    <div>
+      <div class="font-serif text-white text-2xl tracking-[0.12em] leading-none">LA'BELLE</div>
+      <div class="text-[9px] caps text-rose mt-1.5 tracking-[0.5em]">Essence</div>
+      <p class="text-xs font-light mt-5 leading-relaxed max-w-xs mx-auto sm:mx-0">Fragrâncias originais em tamanhos que cabem na sua rotina.</p>
+    </div>
+    <div>
+      <p class="caps text-[10px] text-gold mb-4">Links rápidos</p>
+      <ul id="linksRodape" class="space-y-2.5 text-xs font-light"></ul>
+    </div>
+    <div>
+      <p class="caps text-[10px] text-gold mb-4">Contato</p>
+      <a href="https://instagram.com/labelleessence" target="_blank" rel="noopener" class="flex items-center gap-2 justify-center sm:justify-start text-sm hover:text-rose transition-colors">
+        <i data-lucide="instagram" class="w-4 h-4"></i> @labelleessence
+      </a>
+      <a id="linkWhatsRodape" target="_blank" rel="noopener" class="flex items-center gap-2 justify-center sm:justify-start text-sm mt-3 hover:text-rose transition-colors">
+        <i data-lucide="message-circle" class="w-4 h-4"></i> (81) 9880-0905
+      </a>
+    </div>
+  </div>
+  <div class="border-t border-white/10 text-center text-[10px] caps py-5 text-white/50">
+    © <span id="ano"></span> La'Belle Essence • Todos os direitos reservados
+  </div>
+</footer>
+
+<!-- WhatsApp flutuante -->
+<a id="whatsFlutuante" target="_blank" rel="noopener" aria-label="Fale conosco no WhatsApp"
+   class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-sage text-white flex items-center justify-center shadow-[0_4px_14px_rgba(74,31,44,0.18)] hover:scale-105 transition-transform">
+  <svg viewBox="0 0 24 24" class="w-7 h-7" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.5h-.01a9.43 9.43 0 0 1-4.8-1.32l-.35-.2-3.57.93.95-3.48-.22-.36a9.4 9.4 0 0 1-1.44-5.02c0-5.2 4.24-9.44 9.45-9.44 2.52 0 4.89.99 6.67 2.77a9.37 9.37 0 0 1 2.76 6.68c0 5.2-4.24 9.44-9.44 9.44zm8.04-17.48A11.3 11.3 0 0 0 12.04.7C5.78.7.68 5.8.68 12.06c0 2 .52 3.96 1.52 5.68L.58 23.7l6.1-1.6a11.33 11.33 0 0 0 5.36 1.37h.01c6.26 0 11.36-5.1 11.36-11.36 0-3.03-1.18-5.89-3.33-8.03z"/></svg>
+</a>
+
+<script>
+/* =========================================================
+   CONFIGURAÇÃO
+   ========================================================= */
+
+/* 👉 COLE AQUI o link da sua planilha publicada como CSV
+   (Google Sheets › Arquivo › Compartilhar › Publicar na Web › .csv).
+   Vazio = o site usa os produtos de PRODUTOS_FALLBACK, logo abaixo. */
+const SHEET_CSV_URL = "";
+
+const WHATSAPP_NUMBER = "558198800905";
+
+const CATEGORIAS = [
+  { id: "flaconetes", nome: "Flaconetes",   icone: "droplet",      desc: "Para experimentar" },
+  { id: "miniaturas", nome: "Miniaturas",   icone: "gift",         desc: "Charme de bolsa" },
+  { id: "canetas",    nome: "Canetas 10ml", icone: "pen-line",     desc: "Praticidade diária" },
+  { id: "decants",    nome: "Decants 5ml",  icone: "flask-conical",desc: "Sob encomenda" },
+  { id: "body",       nome: "Body Splash",  icone: "sparkles",     desc: "Victoria's Secret" },
+  { id: "kits",       nome: "Kits e Itens", icone: "package",      desc: "Para presentear" }
+];
+
+/* =========================================================
+   PRODUTOS DE RESERVA (mesmo formato da planilha)
+   Usados quando SHEET_CSV_URL está vazia ou a planilha não carrega.
+   ========================================================= */
+const PRODUTOS_FALLBACK = `codigo,nome,categoria,marca,preco,qtd,foto
+F001,Nina EDT,Flaconetes,Nina Ricci,"R$ 9,90",6,
+F002,Vénus de Nina Ricci,Flaconetes,Nina Ricci,"R$ 9,90",6,
+F003,La Bomba Intense,Flaconetes,Carolina Herrera,"R$ 9,90",8,
+F004,Flower,Flaconetes,Kenzo,"R$ 9,90",4,
+F005,Libre Berry Crush,Flaconetes,Yves Saint Laurent,"R$ 9,90",4,
+F006,Idôle Power EDP Intense,Flaconetes,Lancôme,"R$ 9,90",7,
+F007,La Vie Est Belle L'Elixir,Flaconetes,Lancôme,"R$ 9,90",4,
+F008,Paradigme,Flaconetes,Prada,"R$ 9,90",1,
+F009,Ô de Lancôme Off Now EDT,Flaconetes,Lancôme,"R$ 9,90",1,
+F010,Olympéa Elixir,Flaconetes,Rabanne,"R$ 9,90",4,
+F011,Scandal Elixir,Flaconetes,Jean Paul Gaultier,"R$ 9,90",7,
+F012,L'Interdit Elixir,Flaconetes,Givenchy,"R$ 9,90",7,
+F013,J'adore Leal,Flaconetes,Dior,"R$ 9,90",3,
+F014,My Euphoria,Flaconetes,Calvin Klein,"R$ 9,90",1,
+F015,Sauvage EDT,Flaconetes,Dior,"R$ 9,90",2,
+F016,Scandal EDP,Flaconetes,Jean Paul Gaultier,"R$ 9,90",6,
+F017,Very Good Girl Elixir,Flaconetes,Carolina Herrera,"R$ 9,90",5,
+F018,Good Girl EDP,Flaconetes,Carolina Herrera,"R$ 9,90",3,
+F019,One Million Black (lançamento),Flaconetes,Rabanne,"R$ 9,90",1,
+F020,J'adore L'Or,Flaconetes,Dior,"R$ 9,90",2,
+F021,Phantom EDT,Flaconetes,Rabanne,"R$ 9,90",1,
+F022,Phantom Elixir tradicional,Flaconetes,Rabanne,"R$ 9,90",1,
+F023,Nina Le Parfum,Flaconetes,Nina Ricci,"R$ 9,90",1,
+F024,212 Heroes,Flaconetes,Carolina Herrera,"R$ 9,90",2,
+F025,Les Belles de Nina,Flaconetes,Nina Ricci,"R$ 9,90",2,
+F026,Fame in Love,Flaconetes,Rabanne,"R$ 9,90",2,
+F027,Very Good Girl Glam,Flaconetes,Carolina Herrera,"R$ 9,90",2,
+F028,L'Interdit EDP,Flaconetes,Givenchy,"R$ 9,90",1,
+F029,One Million Red feminino,Flaconetes,Rabanne,"R$ 9,90",1,
+F030,Bad Boy,Flaconetes,Carolina Herrera,"R$ 9,90",1,
+MIN001,Bad Boy Cobalt Elixir,Miniaturas,Carolina Herrera,"R$ 89,90",1,
+MIN002,Bad Boy Cobalt Absolu,Miniaturas,Carolina Herrera,"R$ 89,90",1,
+MIN003,Goddess Amber Vanilla,Miniaturas,Burberry,"R$ 119,90",1,
+MIN004,Jardin d’Égypte,Miniaturas,Chloé,"R$ 119,90",1,
+MIN005,Gorgeous!,Miniaturas,Michael Kors,"R$ 89,90",1,
+MIN006,Coach Eau de Toilette,Miniaturas,Coach,"R$ 99,90",1,
+MIN007,1 Million Eau de Toilette,Miniaturas,Rabanne,"R$ 89,90",1,
+MIN008,Phantom in Red,Miniaturas,Rabanne,"R$ 89,90",1,
+MIN009,Sauvage Eau de Parfum,Miniaturas,Dior,"R$ 129,90",5,
+MIN010,Stallion Leather Eau de Parfum,Miniaturas,Carolina Herrera,"R$ 119,90",1,
+MIN011,Miss Dior Parfum,Miniaturas,Dior,"R$ 119,90",1,
+MIN012,Scandal Elixir,Miniaturas,Jean Paul Gaultier,"R$ 119,90",1,
+MIN013,1 Million Red,Miniaturas,Rabanne,"R$ 119,90",1,
+MIN014,Olympéa,Miniaturas,Rabanne,"R$ 119,90",2,
+MIN015,212 VIP Rosé,Miniaturas,Carolina Herrera,"R$ 119,90",1,
+MIN016,Fame,Miniaturas,Rabanne,"R$ 119,90",3,
+MIN017,Irresistible,Miniaturas,Givenchy,"R$ 159,90",1,
+MIN018,Toy 2,Miniaturas,Moschino,"R$ 159,90",1,
+MIN019,For Her,Miniaturas,Narciso Rodriguez,"R$ 149,90",1,
+MIN020,Daisy Wild Eau So Extra,Miniaturas,Marc Jacobs,"R$ 149,90",1,
+MIN021,Devotion,Miniaturas,Dolce & Gabbana,"R$ 139,90",3,
+MIN022,Devotion Pour Homme,Miniaturas,Dolce & Gabbana,"R$ 139,90",1,
+MIN023,Flora Gorgeous Gardenia,Miniaturas,Gucci,"R$ 129,90",3,
+MIN024,Flora Gorgeous Orchid,Miniaturas,Gucci,"R$ 129,90",2,
+MIN025,Flora Gorgeous Magnolia,Miniaturas,Gucci,"R$ 129,90",1,
+MIN026,Radical Essence,Miniaturas,Prada,"R$ 179,90",1,
+MIN027,Libre Eau de Parfum,Miniaturas,Yves Saint Laurent,"R$ 179,90",1,
+CAN001,212 VIP Rosé,Canetas 10ml,Carolina Herrera,,1,
+CAN002,Olympéa Elixir,Canetas 10ml,Rabanne,,2,
+CAN003,Bad Boy Xtreme,Canetas 10ml,Carolina Herrera,,2,
+CAN004,Bad Boy Cobalt tradicional,Canetas 10ml,Carolina Herrera,,1,
+CAN005,Shiseido EDP,Canetas 10ml,Shiseido,,1,
+CAN006,212 VIP Black,Canetas 10ml,Carolina Herrera,,1,
+CAN007,Invictus Parfum,Canetas 10ml,Rabanne,,1,
+CAN008,Invictus Elixir,Canetas 10ml,Rabanne,,1,
+CAN009,Good Girl Jasmine,Canetas 10ml,Carolina Herrera,,1,
+CAN010,Gentleman Society masculino,Canetas 10ml,Givenchy,,1,
+CAN011,L'Interdit Parfum,Canetas 10ml,Givenchy,,1,
+CAN012,L'Interdit Elixir,Canetas 10ml,Givenchy,,1,
+CAN013,Kit caneta Phantom com Grip Pony,Canetas 10ml,Rabanne,,2,
+CAN014,Fame Intense,Canetas 10ml,Rabanne,,2,
+DEC001,Good Girl tradicional,Decants 5ml,Carolina Herrera,,,
+DEC002,Chloé Love Story,Decants 5ml,Chloé,,,
+DEC003,Euphoria Elixir,Decants 5ml,Calvin Klein,,,
+DEC004,Libre Intense,Decants 5ml,Yves Saint Laurent,,,
+BOD001,Body Splash Amber Romance,Body Splash,Victoria's Secret,,3,
+BOD002,Body Splash Romantic,Body Splash,Victoria's Secret,,3,
+BOD003,Body Splash Aqua Kiss,Body Splash,Victoria's Secret,,2,
+BOD004,Body Splash Temptation,Body Splash,Victoria's Secret,,3,
+BOD005,Body Splash Rush,Body Splash,Victoria's Secret,,3,
+BOD006,Body Splash Midnight Bloom,Body Splash,Victoria's Secret,,2,
+KIT001,Scandal Elixir com hidratante,Kits e Itens,Jean Paul Gaultier,,2,
+KIT002,La Vie Est Belle Lancôme miniatura + hidratante,Kits e Itens,Lancôme,,1,
+KIT003,Shower gel Bad Boy Cobalt,Kits e Itens,Carolina Herrera,,1,
+KIT004,Miniatura Benefit Hoola / Bad Gal Bang 3g,Kits e Itens,Benefit,,1,`;
+
+/* =========================================================
+   LEITURA DA PLANILHA
+   ========================================================= */
+/* CSV seguro: aspas, vírgulas e quebras de linha dentro das células */
+function parseCSV(texto) {
+  texto = texto.replace(/^\uFEFF/, "");
+  const linhas = []; let linha = [], campo = "", aspas = false;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (aspas) {
+      if (c === '"') { if (texto[i + 1] === '"') { campo += '"'; i++; } else aspas = false; }
+      else campo += c;
+    } else if (c === '"') aspas = true;
+    else if (c === ",") { linha.push(campo); campo = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && texto[i + 1] === "\n") i++;
+      linha.push(campo); linhas.push(linha); linha = []; campo = "";
+    } else campo += c;
+  }
+  if (campo !== "" || linha.length) { linha.push(campo); linhas.push(linha); }
+  return linhas.filter(l => l.some(v => v.trim() !== ""));
+}
+
+const semAcento = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+function idCategoria(valor) {
+  const v = semAcento(valor);
+  const exata = CATEGORIAS.find(c => semAcento(c.nome) === v || c.id === v);
+  if (exata) return exata.id;
+  if (v.includes("flacon")) return "flaconetes";
+  if (v.includes("mini")) return "miniaturas";
+  if (v.includes("caneta")) return "canetas";
+  if (v.includes("decant")) return "decants";
+  if (v.includes("body") || v.includes("splash")) return "body";
+  return "kits";
+}
+
+/* Aceita "R$ 9,90", "9,90", "9.9" ou vazio */
+function formatarPreco(valor) {
+  const v = String(valor || "").trim();
+  if (!v) return null;
+  if (/^\d+([.,]\d{1,2})?$/.test(v)) return "R$ " + Number(v.replace(",", ".")).toFixed(2).replace(".", ",");
+  return v;
+}
+
+/* Links do Google Drive viram imagem direta */
+function urlFoto(valor) {
+  const v = String(valor || "").trim();
+  const drive = v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+  return drive ? `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w800` : v;
+}
+
+function csvParaProdutos(texto) {
+  const [cab, ...linhas] = parseCSV(texto);
+  if (!cab) return [];
+  const col = {};
+  cab.forEach((h, i) => col[semAcento(h)] = i);
+  if (col.nome === undefined) throw new Error("Planilha sem a coluna 'nome'");
+  const val = (l, k) => (col[k] === undefined ? "" : (l[col[k]] || "").trim());
+  return linhas.map((l, i) => {
+    const nome = val(l, "nome");
+    if (!nome) return null;
+    const q = val(l, "qtd");
+    return {
+      id: val(l, "codigo") || `P${String(i + 1).padStart(3, "0")}`,
+      nome,
+      categoria: idCategoria(val(l, "categoria")),
+      marca: val(l, "marca") || "Outras",
+      preco: formatarPreco(val(l, "preco")),
+      qtd: q === "" || isNaN(Number(q)) ? null : Number(q),
+      img: urlFoto(val(l, "foto"))
+    };
+  }).filter(Boolean);
+}
+
+let produtos = [];
+async function carregarProdutos() {
+  if (SHEET_CSV_URL.trim()) {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 10000);
+      const url = SHEET_CSV_URL.trim() + (SHEET_CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now();
+      const r = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+      clearTimeout(t);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const lista = csvParaProdutos(await r.text());
+      if (lista.length) return lista;
+      throw new Error("Planilha vazia");
+    } catch (e) {
+      console.warn("Não foi possível ler a planilha, usando os produtos de reserva.", e);
+    }
+  }
+  return csvParaProdutos(PRODUTOS_FALLBACK);
+}
+
+/* =========================================================
+   ESTADO E HELPERS
+   ========================================================= */
+const estado = { busca: "", categoria: "todos", marca: "todas", disponivel: false };
+const $ = s => document.querySelector(s);
+const nomeCat = id => (CATEGORIAS.find(c => c.id === id) || {}).nome || "";
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const visiveis = () => produtos; // esgotados aparecem com a faixa ESGOTADO
+const esgotado = p => p.qtd === 0;
+
+const linkWhats = (texto) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(texto)}`;
+const nomeCompleto = p =>
+  (p.marca && p.marca !== "Outras" && !semAcento(p.nome).includes(semAcento(p.marca)) ? `${p.marca} ` : "") + p.nome;
+const msgProduto = p =>
+  `Olá! Vim pelo catálogo da *La'Belle Essence* e tenho interesse em:\n*Produto:* ${nomeCompleto(p)}\n*Categoria:* ${nomeCat(p.categoria)}\n*Valor:* ${p.preco || "Sob consulta"}\nPoderia confirmar disponibilidade?`;
+const msgEncomenda = p =>
+  `Olá! Vim pelo catálogo da *La'Belle Essence* e vi que este produto está esgotado:\n*Produto:* ${nomeCompleto(p)}\n*Categoria:* ${nomeCat(p.categoria)}\n*Valor:* ${p.preco || "Sob consulta"}\nPoderia me avisar quando chegar ou fazer uma encomenda?`;
+const msgGeral = "Olá! Vim pelo catálogo da *La'Belle Essence* e gostaria de atendimento.";
+
+function placeholder(p) {
+  return `<div class="absolute inset-0 m-3 sm:m-4 flex flex-col items-center justify-center text-center px-3 rounded-sm" style="background:#F7DCE0;">
+      <span class="caps text-[8px] sm:text-[9px] text-plum/60 mb-2">${esc(p.marca)}</span>
+      <span class="font-serif text-plum text-base sm:text-xl leading-tight">${esc(p.nome)}</span>
+      <span class="block w-8 h-px bg-gold mt-3"></span>
+    </div>`;
+}
+window.imgFalhou = function (el) {
+  const p = produtos.find(x => x.id === el.dataset.id);
+  el.insertAdjacentHTML("afterend", placeholder(p));
+  el.remove();
+};
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function renderMenu() {
+  const itens = [{ id: "todos", nome: "Todos" }, ...CATEGORIAS];
+  $("#menuCategorias").innerHTML = itens.map(c =>
+    `<li><button data-cat="${c.id}" class="nav-link caps ${estado.categoria === c.id ? "active" : ""}">${c.nome}</button></li>`
+  ).join("");
+  $("#filtroCategorias").innerHTML = itens.map(c => {
+    const n = c.id === "todos" ? visiveis().length : visiveis().filter(p => p.categoria === c.id).length;
+    return `<label class="flex items-center gap-2.5 cursor-pointer">
+      <input type="radio" name="cat" value="${c.id}" class="chk !rounded-full" ${estado.categoria === c.id ? "checked" : ""}>
+      <span class="flex-1">${c.nome}</span><span class="text-xs text-ink/40">${n}</span></label>`;
+  }).join("");
+  $("#linksRodape").innerHTML = CATEGORIAS.map(c =>
+    `<li><a href="#catalogo" data-cat="${c.id}" class="hover:text-rose transition-colors">${c.nome}</a></li>`).join("");
+}
+
+function renderMarcas() {
+  const marcas = [...new Set(visiveis().map(p => p.marca))].sort((a, b) => a === "Outras" ? 1 : b === "Outras" ? -1 : a.localeCompare(b));
+  $("#filtroMarca").innerHTML = `<option value="todas">Todas as marcas</option>` +
+    marcas.map(m => `<option value="${esc(m)}" ${estado.marca === m ? "selected" : ""}>${esc(m)}</option>`).join("");
+}
+
+function renderAtalhos() {
+  const ids = ["flaconetes", "miniaturas", "canetas", "body"];
+  $("#atalhos").innerHTML = ids.map(id => {
+    const c = CATEGORIAS.find(x => x.id === id);
+    return `<button data-cat="${id}" class="card group text-center px-4 py-8 sm:py-10">
+      <span class="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-4 rounded-full flex items-center justify-center bg-rose-soft text-plum group-hover:bg-rose group-hover:text-white transition-colors">
+        <i data-lucide="${c.icone}" class="w-5 h-5 sm:w-6 sm:h-6"></i></span>
+      <span class="block font-serif text-plum text-lg sm:text-xl">${c.nome}</span>
+      <span class="block caps text-[9px] text-ink/50 mt-1.5">${c.desc}</span></button>`;
+  }).join("");
+}
+
+function filtrar() {
+  const q = norm(estado.busca.trim());
+  return visiveis().filter(p =>
+    (estado.categoria === "todos" || p.categoria === estado.categoria) &&
+    (estado.marca === "todas" || p.marca === estado.marca) &&
+    (!estado.disponivel || (p.qtd !== null && p.qtd > 0)) &&
+    (!q || norm(p.nome + " " + p.marca).includes(q))
+  );
+}
+
+function renderGrid() {
+  const lista = filtrar().sort((a, b) => esgotado(a) - esgotado(b)); // esgotados por último
+  $("#grid").innerHTML = lista.map(p => {
+    const off = esgotado(p);
+    const faixa = off
+      ? `<div class="absolute inset-x-0 top-1/2 -translate-y-1/2 z-20 bg-plum text-cream text-center caps text-[10px] sm:text-[11px] font-medium py-2 sm:py-2.5">Esgotado</div>`
+      : "";
+    const botao = off
+      ? `<a href="${linkWhats(msgEncomenda(p))}" target="_blank" rel="noopener"
+           class="mt-3 flex items-center justify-center gap-1.5 py-2.5 sm:py-3 text-[9px] sm:text-[10px] caps font-medium border border-plum text-plum rounded-sm hover:bg-plum hover:text-white transition-colors">
+          <i data-lucide="bell" class="w-3.5 h-3.5 shrink-0"></i><span>Avise-me / Encomendar</span></a>`
+      : `<a href="${linkWhats(msgProduto(p))}" target="_blank" rel="noopener"
+           class="btn-plum mt-3 flex items-center justify-center gap-1.5 py-2.5 sm:py-3 text-[9px] sm:text-[10px] caps font-medium">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5 shrink-0"></i><span>Pedir no WhatsApp</span></a>`;
+    const tag = p.qtd === 1
+      ? `<span class="absolute top-2.5 left-2.5 z-10 caps text-[8px] sm:text-[9px] bg-plum text-white px-2 py-1 rounded-sm">Última unidade</span>`
+      : `<span class="absolute top-2.5 left-2.5 z-10 caps text-[8px] sm:text-[9px] bg-white/90 text-plum/70 border hairline px-2 py-1 rounded-sm">${nomeCat(p.categoria)}</span>`;
+    const midia = p.img
+      ? `<img src="${esc(p.img)}" alt="${esc(p.nome)}" loading="lazy" data-id="${p.id}" onerror="imgFalhou(this)" class="absolute inset-0 w-full h-full object-contain p-4 bg-white">`
+      : placeholder(p);
+    return `<article class="card fade-in flex flex-col overflow-hidden">
+      <div class="relative aspect-[4/5] bg-white">${tag}<div class="absolute inset-0 ${off ? "opacity-60" : ""}">${midia}</div>${faixa}</div>
+      <div class="flex flex-col flex-1 px-3 sm:px-5 pt-3 pb-4 sm:pb-5 border-t hairline">
+        <span class="caps text-[8px] sm:text-[9px] text-gold">${esc(p.marca)}</span>
+        <h3 class="font-serif text-plum text-[15px] sm:text-lg leading-tight mt-1 flex-1">${esc(p.nome)}</h3>
+        <p class="mt-2 text-sm font-medium ${p.preco ? "text-plum" : "text-ink/55 font-normal text-xs"}">${p.preco || "Sob consulta"}</p>
+        ${botao}
+      </div></article>`;
+  }).join("");
+  $("#vazio").classList.toggle("hidden", lista.length > 0);
+  const txt = `${lista.length} ${lista.length === 1 ? "produto" : "produtos"}`;
+  $("#contador").textContent = txt;
+  $("#contadorMobile").textContent = txt;
+  $("#tituloCategoria").textContent = estado.categoria === "todos" ? "Todos os produtos" : nomeCat(estado.categoria);
+  const ativos = (estado.categoria !== "todos") + (estado.marca !== "todas") + estado.disponivel + (estado.busca.trim() !== "");
+  $("#badgeFiltros").textContent = ativos;
+  $("#badgeFiltros").classList.toggle("hidden", !ativos);
+  if (window.lucide) lucide.createIcons();
+}
+
+function atualizar() { renderMenu(); renderGrid(); }
+
+/* =========================================================
+   EVENTOS
+   ========================================================= */
+function setBusca(v, origem) {
+  estado.busca = v;
+  ["#busca", "#buscaHeader", "#buscaMobile"].forEach(s => { if (s !== origem) $(s).value = v; });
+  renderGrid();
+}
+function irCatalogo() { document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" }); }
+function setCategoria(c, rolar) { estado.categoria = c; atualizar(); if (rolar) irCatalogo(); }
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-cat]");
+  if (b) { e.preventDefault(); setCategoria(b.dataset.cat, !b.closest("#menuCategorias") || window.scrollY < 400); }
+});
+$("#filtroCategorias").addEventListener("change", e => setCategoria(e.target.value));
+$("#filtroMarca").addEventListener("change", e => { estado.marca = e.target.value; renderGrid(); });
+$("#filtroDisponivel").addEventListener("change", e => { estado.disponivel = e.target.checked; renderGrid(); });
+["#busca", "#buscaHeader", "#buscaMobile"].forEach(s =>
+  $(s).addEventListener("input", e => setBusca(e.target.value, s)));
+["#buscaHeader", "#buscaMobile"].forEach(s =>
+  $(s).addEventListener("keydown", e => { if (e.key === "Enter") irCatalogo(); }));
+$("#btnBuscaMobile").addEventListener("click", () => {
+  $("#buscaMobileWrap").classList.toggle("hidden");
+  if (!$("#buscaMobileWrap").classList.contains("hidden")) $("#buscaMobile").focus();
+});
+$("#btnLimpar").addEventListener("click", () => {
+  Object.assign(estado, { busca: "", categoria: "todos", marca: "todas", disponivel: false });
+  setBusca("");
+  $("#filtroDisponivel").checked = false;
+  renderMarcas(); atualizar();
+});
+
+/* drawer mobile */
+const abrirDrawer = () => { $("#filtros").classList.remove("-translate-x-full"); $("#drawerOverlay").classList.remove("hidden"); document.body.style.overflow = "hidden"; };
+const fecharDrawer = () => { $("#filtros").classList.add("-translate-x-full"); $("#drawerOverlay").classList.add("hidden"); document.body.style.overflow = ""; };
+["#btnFiltrosMobile", "#btnMenuMobile"].forEach(s => $(s).addEventListener("click", () => { abrirDrawer(); }));
+["#btnFecharDrawer", "#drawerOverlay", "#btnAplicarMobile"].forEach(s => $(s).addEventListener("click", fecharDrawer));
+window.addEventListener("resize", () => { if (window.innerWidth >= 768) fecharDrawer(); });
+
+/* links gerais de WhatsApp */
+["#linkWhatsHeader", "#linkWhatsRodape", "#whatsFlutuante", "#linkWhatsVazio"].forEach(s => $(s).href = linkWhats(msgGeral));
+$("#ano").textContent = new Date().getFullYear();
+
+/* nome na barra fixa: só aparece quando a faixa rosa sai da tela */
+new IntersectionObserver(([e]) => {
+  const n = $("#nomeFixo");
+  n.classList.toggle("opacity-0", e.isIntersecting);
+  n.classList.toggle("pointer-events-none", e.isIntersecting);
+}).observe($("#faixaLogo"));
+
+/* init: mostra "carregando", busca a planilha (ou a reserva) e desenha o catálogo */
+renderAtalhos();
+$("#grid").innerHTML = `<p class="col-span-full text-center text-sm text-ink/50 py-20">Carregando catálogo…</p>`;
+carregarProdutos().then(lista => { produtos = lista; renderMarcas(); atualizar(); });
+</script>
+</body>
+</html>
