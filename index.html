@@ -335,10 +335,11 @@
    CONFIGURAÇÃO
    ========================================================= */
 
-/* 👉 COLE AQUI o link da sua planilha publicada como CSV
-   (Google Sheets › Arquivo › Compartilhar › Publicar na Web › .csv).
+/* 👉 Link da planilha no Google Sheets (formato CSV).
+   A planilha precisa estar compartilhada como "Qualquer pessoa com o link: Leitor".
+   Mudou preço, estoque ou foto na planilha? O site atualiza sozinho.
    Vazio = o site usa os produtos de PRODUTOS_FALLBACK, logo abaixo. */
-const SHEET_CSV_URL = "";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1EtpqgD2WfFskbT4vEF3Tqa6ItjGM4UNx3Y-33Edl1qU/export?format=csv&gid=728434607";
 
 const WHATSAPP_NUMBER = "5581999409595";
 
@@ -442,24 +443,24 @@ MIN007,1 Million Eau de Toilette,Miniaturas,Rabanne,"R$ 89,90",1,
 MIN008,Phantom in Red,Miniaturas,Rabanne,"R$ 89,90",1,
 MIN009,Sauvage Eau de Parfum,Miniaturas,Dior,"R$ 129,90",5,
 MIN010,Stallion Leather Eau de Parfum,Miniaturas,Carolina Herrera,"R$ 119,90",1,
-MIN011,Miss Dior Parfum,Miniaturas,Dior,"R$ 119,90",1,
-MIN012,Scandal Elixir,Miniaturas,Jean Paul Gaultier,"R$ 119,90",1,
-MIN013,1 Million Red,Miniaturas,Rabanne,"R$ 119,90",1,
-MIN014,Olympéa,Miniaturas,Rabanne,"R$ 119,90",2,
+MIN011,Miss Dior Parfum,Miniaturas,Dior,"R$ 119,90",1,https://drive.google.com/file/d/1c02CKS6vURFXEUAnuw2Ng-dbLhnrfF7H/view
+MIN012,Scandal Elixir,Miniaturas,Jean Paul Gaultier,"R$ 119,90",1,https://drive.google.com/file/d/1Ki1uGxVGXbpaJwKf_Pb25OjNx1TwYbFS/view
+MIN013,1 Million Red,Miniaturas,Rabanne,"R$ 119,90",1,https://drive.google.com/file/d/1NMwDra_0MIOk2TXYy47h8Q0PZ6jFbEYM/view
+MIN014,Olympéa,Miniaturas,Rabanne,"R$ 119,90",2,https://drive.google.com/file/d/1y5i7f9Vch95roh6o-cX6qdy1sD-6DydM/view
 MIN015,212 VIP Rosé,Miniaturas,Carolina Herrera,"R$ 119,90",1,
-MIN016,Fame,Miniaturas,Rabanne,"R$ 119,90",3,
+MIN016,Fame,Miniaturas,Rabanne,"R$ 119,90",3,https://drive.google.com/file/d/143fTbbbEH-LCjDLNhW4U1hgMCq4v4MlD/view
 MIN017,Irresistible,Miniaturas,Givenchy,"R$ 159,90",1,
-MIN018,Toy 2,Miniaturas,Moschino,"R$ 159,90",1,
+MIN018,Toy 2,Miniaturas,Moschino,"R$ 159,90",1,https://drive.google.com/file/d/1-jQ5nZqjjbXj-AV5yGuSF89cimhQ-W6e/view
 MIN019,For Her,Miniaturas,Narciso Rodriguez,"R$ 149,90",1,
-MIN020,Daisy Wild Eau So Extra,Miniaturas,Marc Jacobs,"R$ 149,90",1,
+MIN020,Daisy Wild Eau So Extra,Miniaturas,Marc Jacobs,"R$ 149,90",1,https://drive.google.com/file/d/19aNsi5OONcz59VnBWKESi1gX7f0arZZZ/view
 MIN021,Devotion,Miniaturas,Dolce & Gabbana,"R$ 139,90",3,
 MIN022,Devotion Pour Homme,Miniaturas,Dolce & Gabbana,"R$ 139,90",1,
 MIN023,Flora Gorgeous Gardenia,Miniaturas,Gucci,"R$ 129,90",3,
 MIN024,Flora Gorgeous Orchid,Miniaturas,Gucci,"R$ 129,90",2,
 MIN025,Flora Gorgeous Magnolia,Miniaturas,Gucci,"R$ 129,90",1,
-MIN026,Radical Essence,Miniaturas,Prada,"R$ 179,90",1,
+MIN026,Radical Essence,Miniaturas,Prada,"R$ 179,90",1,https://drive.google.com/file/d/1OF1ScBf75fvWeInfglWGETxGdoaRva2_/view
 MIN027,Libre Eau de Parfum,Miniaturas,Yves Saint Laurent,"R$ 179,90",1,
-CAN001,212 VIP Rosé,Canetas 10ml,Carolina Herrera,,1,
+CAN001,212 VIP Rosé,Canetas 10ml,Carolina Herrera,,1,https://drive.google.com/file/d/1db-h70J86txjjuKLFSmZrNKOBePov8OV/view
 CAN002,Olympéa Elixir,Canetas 10ml,Rabanne,,2,
 CAN003,Bad Boy Xtreme,Canetas 10ml,Carolina Herrera,,2,
 CAN004,Bad Boy Cobalt tradicional,Canetas 10ml,Carolina Herrera,,1,
@@ -476,17 +477,21 @@ CAN014,Fame Intense,Canetas 10ml,Rabanne,,2,
 DEC001,Good Girl tradicional,Decants 5ml,Carolina Herrera,,,
 DEC002,Chloé Love Story,Decants 5ml,Chloé,,,
 DEC003,Euphoria Elixir,Decants 5ml,Calvin Klein,,,
-DEC004,Libre Intense,Decants 5ml,Yves Saint Laurent,,,
-BOD001,Body Splash Amber Romance,Body Splash,Victoria's Secret,,3,
-BOD002,Body Splash Romantic,Body Splash,Victoria's Secret,,3,
-BOD003,Body Splash Aqua Kiss,Body Splash,Victoria's Secret,,2,
-BOD004,Body Splash Temptation,Body Splash,Victoria's Secret,,3,
-BOD005,Body Splash Rush,Body Splash,Victoria's Secret,,3,
-BOD006,Body Splash Midnight Bloom,Body Splash,Victoria's Secret,,2,
-KIT001,Scandal Elixir com hidratante,Kits e Itens,Jean Paul Gaultier,,2,
+DEC004,Libre Intense,Decants 5ml,Yves Saint Laurent,,,https://drive.google.com/file/d/1Bv2FHlBTLTuE3l1M8TFMymm7TtqA1EkS/view
+BOD001,Body Splash Amber Romance,Body Splash,Victoria's Secret,"R$ 99,90",3,https://drive.google.com/file/d/1MFeggvBQudOz0i6Hq2RF61aPqnwSwSqb/view
+BOD002,Body Splash Romantic,Body Splash,Victoria's Secret,"R$ 99,90",3,https://drive.google.com/file/d/1EuDpEWxYaxV3VyCIgygLh6l8uDv7dPmT/view
+BOD003,Body Splash Aqua Kiss,Body Splash,Victoria's Secret,"R$ 99,90",2,https://drive.google.com/file/d/1fXhGzVhEZ10sGhRBIqMr8nVA9TpewLVW/view
+BOD004,Body Splash Temptation,Body Splash,Victoria's Secret,"R$ 99,90",3,
+BOD005,Body Splash Rush,Body Splash,Victoria's Secret,"R$ 99,90",3,https://drive.google.com/file/d/1rUZRyIxurSCSZqG5Z6HwqqATEnDieMHu/view
+BOD006,Body Splash Midnight Bloom,Body Splash,Victoria's Secret,"R$ 99,90",2,https://drive.google.com/file/d/1xtDEjjwMKLJYrNysFgn5fo3KA1q0wRsd/view
+KIT001,Scandal Elixir com hidratante,Kits e Itens,Jean Paul Gaultier,,2,https://drive.google.com/file/d/1ETHmRWvlzRHnXF4VNTFinMYNlrh60JAO/view
 KIT002,La Vie Est Belle Lancôme miniatura + hidratante,Kits e Itens,Lancôme,,1,
 KIT003,Shower gel Bad Boy Cobalt,Kits e Itens,Carolina Herrera,,1,
-KIT004,Miniatura Benefit Hoola / Bad Gal Bang 3g,Kits e Itens,Benefit,,1,`;
+KIT004,Miniatura Benefit Hoola / Bad Gal Bang 3g,Kits e Itens,Benefit,,1,
+KIT005,Porta-Cartões BOSS Parfums,Kits e Itens,BOSS,"R$ 69,90",1,
+KIT006,Urso de Pelúcia Carolina Herrera – Edição Especial de Natal,Kits e Itens,Carolina Herrera,"R$ 159,90",1,
+KIT007,Bolsa Transversal Boss Parfums,Kits e Itens,BOSS,"R$ 159,90",1,
+KIT008,Necessaire Estampa Natal Carolina Herrera,Kits e Itens,Carolina Herrera,"R$ 99,90",2,`;
 
 /* =========================================================
    LEITURA DA PLANILHA
