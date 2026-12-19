@@ -295,9 +295,28 @@
       <p class="text-[11px] text-ink/50 mt-2 italic">Valor estimado. O frete exato será confirmado pelo WhatsApp.</p>
     </div>
 
+    <!-- cupom de desconto -->
+    <div class="pt-3 border-t hairline">
+      <p class="caps text-[10px] text-plum font-semibold mb-2.5">Cupom de desconto</p>
+      <form id="cupomForm" class="flex gap-2" novalidate>
+        <input id="cupomInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Código do cupom" maxlength="30"
+               class="flex-1 min-w-0 px-3 py-2.5 text-sm uppercase placeholder:normal-case bg-white border hairline rounded-sm placeholder:text-ink/40">
+        <button type="submit" class="btn-plum px-4 sm:px-5 text-[10px] caps font-medium">Aplicar</button>
+      </form>
+      <div id="cupomAplicado" class="hidden items-center justify-between gap-3 px-3 py-2.5 rounded-sm border" style="border-color:#6B8E7840;background:#6B8E780F;">
+        <span class="flex items-center gap-2 text-sm text-sage min-w-0">
+          <i data-lucide="ticket-percent" class="w-4 h-4 shrink-0"></i>
+          <span id="cupomCodigo" class="font-medium tracking-wide truncate"></span>
+        </span>
+        <button type="button" id="btnRemoverCupom" class="p-1 -mr-1 text-ink/40 hover:text-rose transition-colors" aria-label="Remover cupom"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p id="cupomMsg" class="hidden text-xs mt-2 leading-relaxed" aria-live="polite"></p>
+    </div>
+
     <!-- totais -->
     <div class="text-sm space-y-1.5 pt-3 border-t hairline">
       <div class="flex justify-between gap-4"><span class="text-ink/70">Subtotal</span><span id="valSubtotal" class="text-plum text-right"></span></div>
+      <div id="linhaDesconto" class="hidden justify-between gap-4 text-sage"><span id="rotDesconto"></span><span id="valDesconto" class="text-right"></span></div>
       <div class="flex justify-between gap-4"><span class="text-ink/70">Frete estimado</span><span id="valFrete" class="text-plum text-right"></span></div>
       <div class="flex justify-between items-baseline gap-4 pt-2">
         <span class="caps text-[11px] text-plum font-semibold">Total estimado</span>
@@ -371,6 +390,19 @@
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1EtpqgD2WfFskbT4vEF3Tqa6ItjGM4UNx3Y-33Edl1qU/export?format=csv&gid=728434607";
 
 const WHATSAPP_NUMBER = "5581999409595";
+
+/* 🏷️ Link da aba "Cupons" da planilha (formato CSV, termina em output=csv).
+   Colunas da Linha 1: codigo,tipo,valor,ativo,valor_minimo
+   • tipo: percentual (desconto em %) ou fixo (desconto em R$)
+   • ativo: SIM ou NAO  • valor_minimo: 0 ou vazio = sem mínimo
+   Vazio = o site usa os cupons de CUPONS_FALLBACK, logo abaixo. */
+const CUPONS_CSV_URL = "";
+
+const CUPONS_FALLBACK = `codigo,tipo,valor,ativo,valor_minimo
+STE5,percentual,5,SIM,0
+CECI5,percentual,5,SIM,0
+CLARA5,percentual,5,SIM,0
+EVELIN5,percentual,5,SIM,0`;
 
 /* =========================================================
    🚚 REGRAS DE FRETE — ajuste os valores aqui
@@ -622,6 +654,51 @@ async function carregarProdutos() {
   return csvParaProdutos(PRODUTOS_FALLBACK);
 }
 
+/* ---------- cupons ---------- */
+const normCupom = s => String(s || "").toUpperCase().replace(/\s+/g, "");
+const numCupom = s => {
+  const v = String(s || "").replace(/[^\d,.]/g, "");
+  if (!v) return 0;
+  const n = Number(v.includes(",") ? v.replace(/\./g, "").replace(",", ".") : v);
+  return isFinite(n) && n > 0 ? n : 0;
+};
+function csvParaCupons(texto) {
+  const [cab, ...linhas] = parseCSV(texto);
+  if (!cab) return [];
+  const col = {};
+  cab.forEach((h, i) => col[semAcento(h).replace(/\s+/g, "_")] = i);
+  if (col.codigo === undefined) throw new Error("Aba de cupons sem a coluna 'codigo'");
+  const val = (l, k) => (col[k] === undefined ? "" : (l[col[k]] || "").trim());
+  return linhas.map(l => {
+    const codigo = normCupom(val(l, "codigo"));
+    if (!codigo) return null;
+    return {
+      codigo,
+      tipo: semAcento(val(l, "tipo")).startsWith("fix") ? "fixo" : "percentual",
+      valor: numCupom(val(l, "valor")),
+      ativo: semAcento(val(l, "ativo")) === "sim",
+      minimo: numCupom(val(l, "valor_minimo"))
+    };
+  }).filter(Boolean);
+}
+let cupons = [];
+async function carregarCupons() {
+  if (CUPONS_CSV_URL.trim()) {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 10000);
+      const url = CUPONS_CSV_URL.trim() + (CUPONS_CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now();
+      const r = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+      clearTimeout(t);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return csvParaCupons(await r.text());
+    } catch (e) {
+      console.warn("Não foi possível ler a aba de cupons, usando os cupons de reserva.", e);
+    }
+  }
+  return csvParaCupons(CUPONS_FALLBACK);
+}
+
 /* =========================================================
    ESTADO E HELPERS
    ========================================================= */
@@ -804,6 +881,8 @@ $("#ano").textContent = new Date().getFullYear();
 const CHAVE_SACOLA = "labelle_sacola_v1";
 let sacola = [];                       // [{ id, qtd }]
 const entrega = { modo: "envio", cep: "", local: null, status: "", msg: "" };
+let cupomAplicado = "";                // código do cupom aplicado (ex.: "BEMVINDA10")
+let cupomErro = "";                    // mensagem de cupom recusado
 
 const precoNum = p => {
   const s = String(p.preco || "").replace(/[^\d,.]/g, "");
@@ -819,7 +898,8 @@ function salvarSacola() {
   try {
     localStorage.setItem(CHAVE_SACOLA, JSON.stringify({
       itens: sacola,
-      entrega: { modo: entrega.modo, cep: entrega.cep, local: entrega.local }
+      entrega: { modo: entrega.modo, cep: entrega.cep, local: entrega.local },
+      cupom: cupomAplicado
     }));
   } catch (e) { /* navegador sem localStorage: a sacola só não fica salva */ }
 }
@@ -833,6 +913,7 @@ function lerSacola() {
       entrega.local = s.entrega.local || null;
       entrega.status = entrega.local ? "ok" : "";
     }
+    cupomAplicado = normCupom(s.cupom);
   } catch (e) { sacola = []; }
 }
 /* depois que os produtos carregam: tira o que sumiu/esgotou e respeita o estoque atual */
@@ -893,7 +974,47 @@ function totais() {
     if (n === null) consulta = true; else subtotal += n * qtd;
   });
   const frete = valorFrete();
-  return { subtotal, consulta, frete, total: subtotal + (typeof frete === "number" ? frete : 0) };
+  const c = statusCupom(subtotal);
+  const desconto = c.ok ? c.desconto : 0;
+  const total = Math.max(0, subtotal - desconto) + (typeof frete === "number" ? frete : 0);
+  return { subtotal, consulta, frete, desconto, cupom: c, total };
+}
+
+/* ---------- cupom ---------- */
+const achaCupom = cod => cupons.find(c => c.codigo === cod);
+/* desconto só sobre o subtotal (nunca sobre o frete) e nunca maior que o subtotal */
+function statusCupom(subtotal) {
+  if (!cupomAplicado) return { ok: false };
+  const c = achaCupom(cupomAplicado);
+  if (!c || !c.ativo) return { ok: false, invalido: true, codigo: cupomAplicado };
+  if (subtotal < c.minimo) return { ok: false, minimo: c.minimo, codigo: c.codigo };
+  const bruto = c.tipo === "fixo" ? c.valor : subtotal * c.valor / 100;
+  const desconto = Math.round(Math.min(bruto, subtotal) * 100) / 100;
+  return { ok: true, codigo: c.codigo, desconto };
+}
+function aplicarCupom() {
+  const cod = normCupom($("#cupomInput").value);
+  if (!cod) { cupomErro = "Digite o código do cupom."; renderSacola(); return; }
+  const c = achaCupom(cod);
+  if (!c || !c.ativo) { cupomErro = "Cupom inválido ou expirado."; renderSacola(); return; }
+  const { subtotal } = totais();
+  if (subtotal < c.minimo) { cupomErro = `Cupom válido para compras a partir de ${reais(c.minimo)}.`; renderSacola(); return; }
+  cupomAplicado = c.codigo; cupomErro = "";
+  $("#cupomInput").value = "";
+  salvarSacola(); renderSacola();
+}
+function removerCupom() {
+  cupomAplicado = ""; cupomErro = "";
+  salvarSacola(); renderSacola();
+}
+/* cupom salvo que foi desativado ou apagado da planilha sai da sacola */
+function ajustarCupom() {
+  const c = cupomAplicado && achaCupom(cupomAplicado);
+  if (cupomAplicado && (!c || !c.ativo)) {
+    cupomAplicado = "";
+    cupomErro = "O cupom que estava aplicado não é mais válido.";
+    salvarSacola();
+  }
 }
 const textoLocal = l => (l.bairro ? l.bairro + ", " : "") + l.cidade + "/" + l.uf;
 
@@ -932,7 +1053,7 @@ async function calcularFrete() {
 
 /* ---------- mensagem do pedido ---------- */
 function msgPedido() {
-  const { subtotal, consulta, frete, total } = totais();
+  const { subtotal, consulta, frete, desconto, cupom, total } = totais();
   const linhas = itensSacola().map(({ p, qtd }) =>
     `• ${qtd}x ${nomeCompleto(p)} — ${precoNum(p) !== null ? p.preco : "Sob consulta"}`);
   const sub = subtotal > 0 ? reais(subtotal) + (consulta ? " + itens sob consulta" : "") : "Sob consulta";
@@ -946,7 +1067,9 @@ function msgPedido() {
     + (typeof frete === "number" ? "" : " + frete")
     + (consulta && total > 0 ? " + itens sob consulta" : "");
   return `Olá! Vim pelo catálogo da *La'Belle Essence* e gostaria de finalizar meu pedido:\n\n${linhas.join("\n")}\n\n` +
-    `*Subtotal:* ${sub}\n*CEP / Entrega:* ${ent}\n*Frete estimado:* ${fr}\n*Total estimado:* ${tot}`;
+    `*Subtotal:* ${sub}\n` +
+    (cupom.ok ? `*Cupom aplicado:* ${cupom.codigo} (-${reais(desconto)})\n` : "") +
+    `*CEP / Entrega:* ${ent}\n*Frete estimado:* ${fr}\n*Total estimado:* ${tot}`;
 }
 
 /* ---------- desenho da sacola ---------- */
@@ -1010,8 +1133,28 @@ function renderSacola() {
     info.className = "hidden";
   }
 
+  /* cupom */
+  const { subtotal, consulta, frete, desconto, cupom, total } = totais();
+  const temCupom = !!cupomAplicado && !cupom.invalido;
+  $("#cupomForm").classList.toggle("hidden", temCupom);
+  $("#cupomAplicado").classList.toggle("hidden", !temCupom);
+  $("#cupomAplicado").classList.toggle("flex", temCupom);
+  $("#cupomCodigo").textContent = cupomAplicado;
+  const cMsg = $("#cupomMsg");
+  let msgC = "", corC = "text-rose";
+  if (cupomErro) msgC = cupomErro;
+  else if (cupom.minimo !== undefined) msgC = `Cupom válido para compras a partir de ${reais(cupom.minimo)}. Adicione mais itens para usar o desconto.`;
+  else if (cupom.ok) { msgC = "Cupom aplicado com sucesso."; corC = "text-sage"; }
+  cMsg.className = msgC ? `text-xs mt-2 leading-relaxed ${corC}` : "hidden";
+  cMsg.textContent = msgC;
+  $("#linhaDesconto").classList.toggle("hidden", !cupom.ok);
+  $("#linhaDesconto").classList.toggle("flex", cupom.ok);
+  if (cupom.ok) {
+    $("#rotDesconto").textContent = `Desconto (${cupom.codigo})`;
+    $("#valDesconto").textContent = "-" + reais(desconto);
+  }
+
   /* totais */
-  const { subtotal, consulta, frete, total } = totais();
   $("#valSubtotal").textContent = subtotal > 0 ? reais(subtotal) : (consulta ? "Sob consulta" : reais(0));
   $("#valFrete").textContent = typeof frete === "number" ? reais(frete) : frete === null ? "A combinar" : "Informe o CEP";
   $("#valFrete").classList.toggle("text-ink/50", typeof frete !== "number");
@@ -1078,6 +1221,10 @@ $("#cep").addEventListener("input", e => {
 });
 $("#cep").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); calcularFrete(); } });
 $("#btnCalcularFrete").addEventListener("click", calcularFrete);
+
+$("#cupomForm").addEventListener("submit", e => { e.preventDefault(); aplicarCupom(); });
+$("#cupomInput").addEventListener("input", () => { if (cupomErro) { cupomErro = ""; renderSacola(); } });
+$("#btnRemoverCupom").addEventListener("click", removerCupom);
 
 /* =========================================================
    DETALHES DO PRODUTO (galeria com foto, foto2, foto3...)
@@ -1190,10 +1337,11 @@ renderAtalhos();
 $("#grid").innerHTML = `<p class="col-span-full text-center text-sm text-ink/50 py-20">Carregando catálogo…</p>`;
 lerSacola();
 $("#cep").value = entrega.cep;
-carregarProdutos().then(lista => {
+Promise.all([carregarProdutos(), carregarCupons()]).then(([lista, listaCupons]) => {
   produtos = lista;
+  cupons = listaCupons;
   renderMarcas(); atualizar();
-  ajustarSacola(); renderSacola();
+  ajustarSacola(); ajustarCupom(); renderSacola();
 });
 </script>
 </body>
